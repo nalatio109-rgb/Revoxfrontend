@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #17202D;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', 'Be Vietnam Pro', Inter, sans-serif;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  ::selection {
+    background-color: #C91F2C;
+    color: #FFFFFF;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: 'Montserrat', 'Be Vietnam Pro', Inter, sans-serif;
+  }
+
+  .font-display {
+    font-family: 'Montserrat', sans-serif;
+  }
+  /* Tech automotive background grids & lines */
+  .bg-tech-grid {
+    background-size: 32px 32px;
+    background-image: 
+      linear-gradient(to right, rgba(23, 32, 45, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 32, 45, 0.04) 1px, transparent 1px);
+  }
+
+  .bg-tech-grid-dark {
+    background-size: 36px 36px;
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  }
+
+  /* Glass pill navbar */
+  .glass-pill {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(228, 231, 235, 0.85);
+  }
+
+  .glass-card-dark {
+    background: rgba(23, 32, 45, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* VisionOS Signature Glass Material for Studio */
+  .glass {
+    background:
+      linear-gradient(
+        145deg,
+        rgba(255,255,255,.13),
+        rgba(255,255,255,.035) 50%,
+        rgba(255,255,255,.07)
+      );
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,.14);
+  }
+
+  .glass-subtle {
+    background: rgba(25, 25, 28, 0.65);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+
+  .glass-gold {
+    background: linear-gradient(135deg, rgba(198, 165, 116, 0.25), rgba(198, 165, 116, 0.08));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(198, 165, 116, 0.45);
+  }
+
+  /* Hide scrollbar for category tabs */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F5F7;
+}
+::-webkit-scrollbar-thumb {
+  background: #A5AAB2;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C91F2C;
+}
+
+/* Hero Carousel 5s Progress Bar */
+@keyframes heroProgressBar {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+.animate-hero-progress {
+  animation: heroProgressBar 5s linear forwards;
+  transform-origin: left;
+}
