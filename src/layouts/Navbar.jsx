@@ -1,12 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { PhoneCall, Menu, Search, User, ShoppingCart } from 'lucide-react';
+import { PhoneCall, Menu, Search, User, ShoppingCart, ShieldCheck, LogOut } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
+import { AuthModal } from '../components/auth/AuthModal';
+import { apiService } from '../services/apiService';
 
 export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
   const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    setCurrentUser(apiService.getCurrentUser());
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -104,19 +113,79 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
               <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </button>
 
-            {/* User Profile Icon */}
-            <Link
-              to="/lien-he"
-              className={`p-2 rounded-full transition-colors hidden sm:flex items-center justify-center ${
-                isDarkNav
-                  ? 'text-white/80 hover:text-white hover:bg-white/10'
-                  : 'text-revox-dark hover:text-revox-red hover:bg-revox-light'
-              }`}
-              title="Tài khoản / Liên hệ"
-              aria-label="Tài khoản cá nhân"
-            >
-              <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            </Link>
+            {/* User Profile / Admin Access Button */}
+            <div className="relative">
+              {currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    isDarkNav
+                      ? 'bg-white/15 text-white hover:bg-white/25 border border-white/20'
+                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200'
+                  }`}
+                  title="Tài khoản Quản trị"
+                >
+                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="max-w-[70px] truncate hidden sm:inline">Admin</span>
+                  <User className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsAuthOpen(true)}
+                  className={`p-2 rounded-full transition-colors flex items-center justify-center cursor-pointer ${
+                    isDarkNav
+                      ? 'text-white/80 hover:text-white hover:bg-white/10'
+                      : 'text-revox-dark hover:text-revox-red hover:bg-revox-light'
+                  }`}
+                  title="Đăng nhập Quản trị viên"
+                  aria-label="Đăng nhập tài khoản Admin"
+                >
+                  <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                </button>
+              )}
+
+              {/* User Dropdown Menu */}
+              {currentUser && isUserMenuOpen && (
+                <div 
+                  className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-slate-800 animate-scale-up"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="px-4 py-2 border-b border-slate-100">
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Đang đăng nhập</p>
+                    <p className="text-xs font-black text-slate-900 truncate mt-0.5">
+                      {currentUser.fullName || currentUser.email}
+                    </p>
+                    <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-revox-red mt-1 uppercase">
+                      {currentUser.role || 'Admin'}
+                    </span>
+                  </div>
+
+                  <Link
+                    to="/admin"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-revox-red transition"
+                  >
+                    <ShieldCheck className="w-4 h-4 text-revox-red" />
+                    <span>Trang Quản Trị (Admin)</span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      apiService.logout();
+                      setCurrentUser(null);
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50 transition text-left cursor-pointer border-t border-slate-100 mt-1"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* Shopping Cart Icon with Red '0' Badge (Exact match to reference) */}
             <button
@@ -162,6 +231,13 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
           </div>
         </nav>
       </div>
+
+      {/* Admin Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onLoginSuccess={(user) => setCurrentUser(user)}
+      />
     </header>
   );
 };

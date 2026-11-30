@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { SectionHeading } from '../../components/common/SectionHeading';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
@@ -14,39 +14,84 @@ export const AboutPage = () => {
       title: "Dịch vụ sơn nội thất cho Garage & Đối tác",
       desc: "Thi công sơn nhựa, sơn da và màu sắc theo nhu cầu của garage và đối tác chuyên nghiệp.",
       icon: Wrench,
-      image: "/images/about/about-02.jpg",
+      image: "/images/fanpage/giai_phap_16.jpg",
       link: "/giai-phap#gia-cong-son"
     },
     {
-      title: "Phân phối vật tư",
+      title: "Phân phối vật tư chuyên dụng",
       desc: "Cung cấp đầy đủ 47+ mã sản phẩm, sơn và phụ kiện thi công nội thất chuẩn OEM.",
       icon: Package,
-      image: "/images/about/solution-02.jpg",
+      image: "/images/fanpage/test_son_21.jpg",
       link: "/san-pham"
     },
     {
-      title: "Đào tạo thực hành 3 tháng",
+      title: "Đào tạo thực hành thực chiến",
       desc: "Chương trình đào tạo nghề sơn & phục hồi nội thất ô tô thực chiến trực tiếp tại xưởng.",
       icon: GraduationCap,
-      image: "/images/training/class-01.jpg",
+      image: "/images/fanpage/quy_trinh_4_buoc_15.jpg",
       link: "/giai-phap#dao-tao"
     },
     {
       title: "Đổi màu nội thất ô tô",
       desc: "Giải pháp đổi màu và tái tạo bề mặt taplo, tapi cửa, yên ngựa và ghế da theo yêu cầu.",
       icon: Palette,
-      image: "/images/about/solution-04.jpg",
+      image: "/images/fanpage/bang_mau_9.jpg",
       link: "/giai-phap#doi-mau"
     }
   ];
 
   const galleryImages = [
-    '/images/about/gallery-01.jpg',
-    '/images/about/gallery-02.jpg',
-    '/images/about/gallery-03.jpg',
-    '/images/about/gallery-04.jpg',
-    '/images/about/gallery-05.jpg',
-    '/images/about/gallery-06.jpg'
+    '/images/fanpage/hop_tac_1.jpg',
+    '/images/fanpage/bang_mau_6.jpg',
+    '/images/fanpage/bang_mau_9.jpg',
+    '/images/fanpage/quy_trinh_4_buoc_15.jpg',
+    '/images/real/IMG_2146.WEBP',
+    '/images/real/IMG_2147.WEBP',
+    '/images/real/IMG_2149.WEBP',
+    '/images/real/IMG_2150.WEBP',
+    '/images/real/IMG_2151.WEBP',
+    '/images/real/IMG_2152.WEBP',
+    '/images/real/IMG_2153.WEBP',
+    '/images/real/IMG_2155.WEBP'
+  ];
+
+  const fanpageArticles = [
+    {
+      title: "Hợp Tác Cùng REVOX - Doanh Thu Tăng Tốc Cho Garage",
+      desc: "Giải pháp chuyển giao công nghệ sơn phục hồi nội thất giúp xưởng tăng trưởng lợi nhuận bền vững với chi phí đầu tư ban đầu thấp.",
+      tag: "Hợp Tác Kinh Doanh",
+      image: "/images/fanpage/hop_tac_1.jpg"
+    },
+    {
+      title: "Một Bảng Màu, Ngàn Phong Cách Cho Không Gian Nội Thất Ô Tô",
+      desc: "Hệ thống màu sơn da Nappa đa dạng chuẩn OEM từ đỏ đô sang trọng, nâu da bò, đen satin đến be cao cấp cho mọi dòng xe sang.",
+      tag: "Bảng Màu OEM",
+      image: "/images/fanpage/bang_mau_6.jpg"
+    },
+    {
+      title: "Sơn Đẹp Như Mới Với Quy Trình Sơn Nhựa Chuẩn 4 Bước",
+      desc: "Chi tiết các công đoạn bóc tách keo cao su, kích bám bề mặt nhựa PP/ABS và dập lại vân sần nguyên bản như vừa xuất xưởng.",
+      tag: "Kỹ Thuật Thi Công",
+      image: "/images/fanpage/quy_trinh_4_buoc_15.jpg"
+    },
+    {
+      title: "Giải Pháp Toàn Diện Phục Hồi & Đổi Màu Nội Thất Ô Tô",
+      desc: "Khắc phục triệt để tình trạng da ghế bị rạn nứt chân chim, sờn màu và táp-lô dính chảy bằng công nghệ sơn gốc nước chuyên biệt.",
+      tag: "Giải Pháp Kỹ Thuật",
+      image: "/images/fanpage/giai_phap_17.jpg"
+    },
+    {
+      title: "Đại Lý Nội Thất Ô Tô: 'Chốt' Gì Để Đón Đầu Xu Hướng?",
+      desc: "Phân tích xu hướng cá nhân hóa nội thất xe hơi và cơ hội dẫn đầu thị trường chăm sóc nội thất ô tô trong giai đoạn tới.",
+      tag: "Xu Hướng Thị Trường",
+      image: "/images/fanpage/dai_ly_20.jpg"
+    },
+    {
+      title: "Đặc Quyền Cho Chủ Xưởng: Test Sơn Trước, Nhập Lô Sau",
+      desc: "Chính sách gửi mẫu thử trực tiếp để kỹ thuật viên tự tay trải nghiệm độ bám, độ mờ satin trước khi quyết định hợp tác.",
+      tag: "Chính Sách Đối Tác",
+      image: "/images/fanpage/test_son_21.jpg"
+    }
   ];
 
   const targetAudiences = [
@@ -56,6 +101,43 @@ export const AboutPage = () => {
     { title: "Kỹ thuật viên độc lập", desc: "Học nghề bài bản, làm chủ kỹ thuật và trang bị bộ đồ nghề cơ động để tự tin nhận việc." }
   ];
 
+  const brandHeroTabs = [
+    {
+      id: 'partner',
+      label: 'Đội ngũ & Garage',
+      badge: 'Chuyên Gia REVOX',
+      title: 'Đồng hành cùng +200 xưởng & Garage ô tô',
+      desc: 'Tư vấn kỹ thuật và chuyển giao trực tiếp tại garage',
+      image: '/images/fanpage/hop_tac_1.jpg'
+    },
+    {
+      id: 'cockpit',
+      label: 'Khoang lái xe sang',
+      badge: 'Chuẩn Màu OEM',
+      title: 'Đổi màu nội thất cao cấp với sơn REVOX',
+      desc: 'Sơn nhựa & sơn da Nappa đỏ đô phong cách thể thao',
+      image: '/images/fanpage/bang_mau_9.jpg'
+    },
+    {
+      id: 'before_after',
+      label: 'Trước & Sau (BMW)',
+      badge: 'Before & After',
+      title: 'Phục hồi toàn diện nội thất xe sang',
+      desc: 'Hình ảnh thực tế thi công hoàn thiện nội thất BMW',
+      image: '/images/real/IMG_2149.WEBP'
+    },
+    {
+      id: 'process',
+      label: 'Quy trình 4 bước',
+      badge: 'Quy Trình Chuẩn',
+      title: 'Tiêu chuẩn sơn nhựa nội thất 4 bước khép kín',
+      desc: 'Kiểm soát nghiêm ngặt độ bám, màu sắc và vân da',
+      image: '/images/fanpage/quy_trinh_4_buoc_15.jpg'
+    }
+  ];
+
+  const [activeHeroTab, setActiveHeroTab] = useState(0);
+
   return (
     <div className="animate-fade-in pb-20">
       {/* REVOX là ai? */}
@@ -63,23 +145,65 @@ export const AboutPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             
-            {/* Left Column: Image */}
+            {/* Left Column: Image with Quick Switcher */}
             <div className="lg:col-span-6 relative">
               <Reveal variant="fade-right" duration={800}>
-                <div className="rounded-3xl overflow-hidden shadow-card border border-revox-neutral-border aspect-[4/3] relative bg-revox-dark">
-                  <img
-                    src="/images/cap-nhat-website/gioi-thieu-revox-la-ai.png"
-                    alt="REVOX là ai - Chuyên sơn nhựa và sơn da nội thất ô tô"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/images/about/about-02.jpg';
-                    }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-6 left-6 text-white">
-                    <span className="text-xs font-bold uppercase tracking-wider text-revox-red">REVOX VIỆT NAM</span>
-                    <h4 className="text-lg font-bold">Chuyên sơn nhựa và sơn da nội thất ô tô</h4>
+                <div>
+                  {/* Main Display Frame */}
+                  <div className="rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border aspect-[4/3] relative bg-revox-dark group">
+                    <img
+                      key={brandHeroTabs[activeHeroTab].image}
+                      src={brandHeroTabs[activeHeroTab].image}
+                      alt={brandHeroTabs[activeHeroTab].title}
+                      className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = '/images/fanpage/hop_tac_1.jpg';
+                      }}
+                    />
+
+                    {/* Top Floating Badge */}
+                    <div className="absolute top-4 left-4 z-10 bg-revox-dark/85 backdrop-blur-md text-white py-1.5 px-3.5 rounded-full border border-white/20 shadow-lg flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                      <span className="text-xs font-bold tracking-wide">
+                        {brandHeroTabs[activeHeroTab].badge}
+                      </span>
+                    </div>
+
+                    {/* Bottom Info Card */}
+                    <div className="absolute bottom-4 left-4 right-4 z-10 bg-revox-dark/90 backdrop-blur-md text-white p-3.5 rounded-2xl border border-white/10 shadow-xl">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-revox-red block">
+                            REVOX VIỆT NAM • 100% THỰC TẾ
+                          </span>
+                          <h4 className="text-sm font-bold text-white truncate">
+                            {brandHeroTabs[activeHeroTab].title}
+                          </h4>
+                        </div>
+                        <span className="text-[11px] text-revox-neutral shrink-0 hidden sm:inline-block">
+                          {activeHeroTab + 1}/{brandHeroTabs.length}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Thumbnail / Tab Switchers */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                    {brandHeroTabs.map((tab, idx) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveHeroTab(idx)}
+                        className={`text-left p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${
+                          activeHeroTab === idx
+                            ? 'bg-revox-red text-white border-revox-red shadow-md font-bold'
+                            : 'bg-white hover:bg-revox-light text-revox-neutral-dark border-revox-neutral-border font-medium'
+                        }`}
+                      >
+                        <span className="block truncate">{tab.label}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </Reveal>
@@ -340,7 +464,56 @@ export const AboutPage = () => {
         </div>
       </section>
 
-      {/* 8. Câu hỏi thường gặp */}
+      {/* 8. Chuyên đề & Định hướng thực tế từ Fanpage */}
+      <section className="py-20 bg-revox-light/50 border-b border-revox-neutral-border/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            badge="KIẾN THỨC THỰC CHIẾN"
+            title="Định Hướng Thương Hiệu &"
+            highlight="Chuyên Đề Kỹ Thuật REVOX"
+            description="Các chuyên đề kỹ thuật, quy trình thực tế và chính sách hợp tác được trích xuất trực tiếp từ các bài viết chuyên sâu của REVOX."
+            align="center"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {fanpageArticles.map((art, idx) => (
+              <div 
+                key={idx}
+                className="bg-white rounded-3xl border border-revox-neutral-border shadow-card overflow-hidden flex flex-col group hover:-translate-y-1.5 transition-all duration-300"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden bg-revox-dark">
+                  <img
+                    src={art.image}
+                    alt={art.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-white border border-white/10 uppercase tracking-wider">
+                    {art.tag}
+                  </div>
+                </div>
+                <div className="p-6 flex flex-col flex-1">
+                  <h3 className="font-bold text-base text-revox-dark mb-2.5 group-hover:text-revox-red transition-colors line-clamp-2">
+                    {art.title}
+                  </h3>
+                  <p className="text-xs text-revox-neutral-dark leading-relaxed flex-1 mb-4 line-clamp-3">
+                    {art.desc}
+                  </p>
+                  <Link
+                    to="/kien-thuc"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-revox-red group-hover:text-revox-dark transition-colors mt-auto"
+                  >
+                    <span>Xem nội dung bài viết</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Câu hỏi thường gặp */}
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading

@@ -135,34 +135,38 @@ export const cooperationSteps = [
 export const applicationProcessSteps = [
   {
     step: "01",
-    name: "Kiểm tra bề mặt",
-    subtitle: "Phân loại vật liệu và tình trạng hư hỏng",
-    desc: "Xác định chính xác chất liệu da (da trơn, da nappa, aniline) hoặc chủng loại nhựa (PP, ABS, POM, PA6) để lựa chọn hệ dung môi và lớp lót tương thích.",
-    keyActions: ["Nhận biết mã nhựa dập nổi phía sau chi tiết", "Kiểm tra mức độ mài mòn và độ bám dính lớp sơn cũ", "Soi độ ẩm và khuyết tật rạn nứt bề mặt"],
+    name: "Kiểm tra & Chuẩn bị",
+    subtitle: "Nhận diện & chuẩn bị bề mặt",
+    image: "/images/process/step-1.jpg?v=2",
+    desc: "Xác định chính xác chất liệu da hoặc chủng loại nhựa (PP, ABS, POM, PA6) để lựa chọn hệ dung môi, chà nhám và vệ sinh sạch sâu bề mặt.",
+    keyActions: ["Nhận biết mã nhựa dập nổi phía sau chi tiết", "Kiểm tra mức độ mài mòn và chân bám sơn cũ", "Chà nhám vi mô & vệ sinh sâu loại bỏ tạp chất"],
     duration: "15 - 30 phút"
   },
   {
     step: "02",
-    name: "Chuẩn bị vật liệu",
-    subtitle: "Làm sạch sâu và xử lý nền cơ học",
-    desc: "Dùng dung dịch làm sạch chuyên sâu 403D/412D tẩy sạch dầu mỡ. Trét bả kem đàn hồi 1230D cho vết nứt, dán keo 1225D và dùng chất sao chép 2009D lấy lại vân da.",
-    keyActions: ["Vệ sinh sạch sâu loại bỏ màng bẩn và silicon", "Trét bả kem mềm tái tạo mặt phẳng khuyết tật", "Chế khuôn cao su sao chép vân da nguyên bản"],
-    duration: "45 - 60 phút"
+    name: "Chọn Sơn Lót Chuyên Dụng",
+    subtitle: "Lót tăng bám theo loại vật liệu",
+    image: "/images/process/step-2.jpg?v=2",
+    desc: "Phủ lót tăng bám chuyên dụng LPP cho nhựa PP, LPOM cho nhựa POM hoặc Leather Primer 1608D cho da, đảm bảo độ liên kết phân tử tuyệt đối.",
+    keyActions: ["Lựa chọn đúng mã lót tăng bám LPP / LPOM", "Phủ lót kích bám chuyên sâu cho từng loại nền", "Tạo nền bám dính siêu bền chống bong tróc"],
+    duration: "30 - 45 phút"
   },
   {
     step: "03",
-    name: "Tiến hành sơn và phục hồi",
-    subtitle: "Phủ lót tăng bám và sơn màu đa lớp",
-    desc: "Phủ lót tăng bám 1608D (cho da) hoặc LPP/LPOM (cho nhựa). Phun sơn màu REVOX DL-1 / VPL mỏng đều tay bằng súng phun chuyên dụng, giữ trọn vẹn chi tiết vân.",
-    keyActions: ["Phủ lớp lót kích bám chuyên dụng cho từng vật liệu", "Pha màu chuẩn xác theo mã màu nguyên bản", "Phun sơn màu phủ mỏng đều tay 2 - 3 lớp"],
+    name: "Pha & Phun Sơn Màu",
+    subtitle: "Phun sơn màu đa lớp chuẩn OEM",
+    image: "/images/process/step-3.jpg?v=2",
+    desc: "Pha màu chuẩn xác theo mã màu nguyên bản. Phun sơn màu REVOX DL-1 / VPL mỏng đều tay bằng súng phun chuyên dụng, giữ trọn vẹn chi tiết vân.",
+    keyActions: ["Pha màu chuẩn xác theo mã màu nguyên bản", "Phun sương mỏng đều tay từ 2 - 3 lớp", "Giữ nguyên 100% cấu trúc vân hạt tự nhiên"],
     duration: "60 - 90 phút"
   },
   {
     step: "04",
-    name: "Hoàn thiện và kiểm tra",
-    subtitle: "Phủ khóa bảo vệ mờ và nghiệm thu",
-    desc: "Phủ lớp hoàn thiện 1208D-2 kết hợp chất liên kết ngang 2008D và chất làm mờ 1218D. Khóa cố định màu 1209D, dưỡng mềm da 305D và kiểm tra độ bám dính.",
-    keyActions: ["Phủ khóa bảo vệ chống trầy xước và tia UV", "Căn chỉnh độ mờ satin đồng nhất toàn khoang xe", "Dưỡng ẩm phục hồi cảm giác sờ tự nhiên"],
+    name: "Làm Khô & Kiểm Tra",
+    subtitle: "Khóa bảo vệ mờ và nghiệm thu",
+    image: "/images/process/step-4.jpg?v=2",
+    desc: "Làm khô theo tiêu chuẩn nhiệt độ, phủ lớp hoàn thiện 1208D-2 khóa bảo vệ chống xước và tia UV. Dùng đèn soi chuyên dụng kiểm tra độ phủ đồng đều.",
+    keyActions: ["Sấy khô ổn định bề mặt đúng kỹ thuật", "Phủ khóa bảo vệ chống trầy xước và tia UV", "Dùng đèn rọi kiểm tra độ đều màu & nghiệm thu"],
     duration: "30 - 45 phút"
   }
 ];

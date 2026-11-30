@@ -20,30 +20,70 @@ const DiamondFacetedIcon = ({ className = "w-6 h-6" }) => (
 );
 
 export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
-  // 0: Cockpit (Slide 1), 1: Rear Luxury Cabin (Slide 2)
+  // 0: Slide 0 (Front Cockpit), 1: Slide 1 (Rear Luxury Cabin)
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [prevSlide, setPrevSlide] = useState(null);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
 
-  // Auto-slide every 5 seconds reliably between Slide 0 and Slide 1
+  const slideDurationMs = 5500; // 5.5s per slide
+
+  // Trigger initial entrance animation on mount
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % 2);
-    }, 5000);
-    return () => clearInterval(timer);
+    const t = setTimeout(() => setHasMounted(true), 80);
+    return () => clearTimeout(t);
   }, []);
+
+  // Listen to tab visibility to pause auto-slide when tab is inactive
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsTabHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  // Forward transition strictly to the left (never rewinds backwards)
+  const nextSlide = () => {
+    if (isAnimating) return;
+    setPrevSlide(currentSlide);
+    setCurrentSlide((prev) => (prev + 1) % 2);
+    setIsAnimating(true);
+  };
+
+  // Reset animation state after 1000ms transition finishes
+  useEffect(() => {
+    if (!isAnimating) return;
+    const timer = setTimeout(() => {
+      setIsAnimating(false);
+      setPrevSlide(null);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [isAnimating]);
+
+  // Continuous auto-play (pauses on user hover OR when tab is in background)
+  useEffect(() => {
+    if (isHovered || isTabHidden) return;
+    const timer = setInterval(() => {
+      nextSlide();
+    }, slideDurationMs);
+
+    return () => clearInterval(timer);
+  }, [currentSlide, isAnimating, isHovered, isTabHidden]);
 
   const handleTouchStart = (e) => {
     setTouchStartX(e.touches[0].clientX);
   };
 
   const handleTouchEnd = (e) => {
-    if (touchStartX === null) return;
+    if (touchStartX === null || isAnimating) return;
     const touchEndX = e.changedTouches[0].clientX;
     const diff = touchStartX - touchEndX;
-    if (diff > 50) {
-      setCurrentSlide(1);
-    } else if (diff < -50) {
-      setCurrentSlide(0);
+    if (Math.abs(diff) > 50) {
+      nextSlide();
     }
     setTouchStartX(null);
   };
@@ -67,12 +107,14 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
   // -------------------------------------------------------------
   // SLIDE 0: Front Cockpit (Text on Left, Car on Right)
   // -------------------------------------------------------------
-  const renderSlide0 = () => (
-    <div className="w-full flex-shrink-0 relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
+  const renderSlide0 = (isActive) => (
+    <div className="w-full h-full relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
       {/* Background Image & Vignettes */}
       <div className="absolute inset-0 z-0">
         <div
-          className="w-full h-full bg-no-repeat bg-cover bg-right lg:bg-center"
+          className={`w-full h-full bg-no-repeat bg-cover bg-right lg:bg-center transition-transform duration-1000 ease-out ${
+            isActive ? 'scale-100' : 'scale-105'
+          }`}
           style={{
             backgroundImage: `url('/images/hero/revox-cockpit-clean.jpg')`,
           }}
@@ -89,13 +131,34 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 w-full">
           <div className="md:col-span-8 lg:col-span-7 xl:col-span-6 text-left">
-            {/* Main Title */}
+            
+            {/* Top Category Tag with Motion */}
+            <div
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
+                isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-200">
+                Hệ thống sơn nội thất ô tô chuyên dụng
+              </span>
+            </div>
+
+            {/* Main Title with Cascading Kinetic Motion */}
             <h1 className="relative font-black tracking-tight leading-[1.06] sm:leading-[1.02] font-heading">
-              <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight">
+              <span
+                className={`block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight transition-all duration-700 delay-100 ease-out ${
+                  isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
+                }`}
+              >
                 SƠN NỘI THẤT
               </span>
-              <div className="relative inline-block mt-1 sm:mt-2">
-                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_24px_rgba(229,29,36,0.5)]">
+              <div
+                className={`relative inline-block mt-1 sm:mt-2 transition-all duration-700 delay-200 ease-out ${
+                  isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
+                }`}
+              >
+                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)]">
                   Ô TÔ REVOX
                 </span>
                 <div className="absolute -left-16 sm:-left-24 -bottom-2 w-[140%] sm:w-[155%] h-8 pointer-events-none overflow-visible opacity-60">
@@ -118,8 +181,12 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               </div>
             </h1>
 
-            {/* Subheading */}
-            <div className="mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            {/* Subheading with Motion */}
+            <div
+              className={`mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-all duration-700 delay-300 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <p className="text-white/95 font-medium">
                 Phục hồi, đổi màu da Nappa và đặc trị chảy dính nhựa táp-lô.
               </p>
@@ -128,8 +195,12 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               </p>
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-3.5 sm:gap-4">
+            {/* Action Buttons with Motion */}
+            <div
+              className={`mt-8 sm:mt-9 flex flex-wrap items-center gap-3.5 sm:gap-4 transition-all duration-700 delay-450 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <button
                 type="button"
                 onClick={handleScrollToProducts}
@@ -150,8 +221,12 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               </button>
             </div>
 
-            {/* 3 Features Row */}
-            <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full max-w-2xl">
+            {/* 3 Features Row with Motion */}
+            <div
+              className={`mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full max-w-2xl transition-all duration-700 delay-600 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-6 sm:gap-7 md:gap-9">
                 <div className="flex items-center gap-3">
                   <div className="text-white flex-shrink-0">
@@ -207,14 +282,16 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
   );
 
   // -------------------------------------------------------------
-  // SLIDE 1: Rear Luxury Cabin (Car on Left, Text FIRMLY on Right)
+  // SLIDE 1: Rear Luxury Cabin (Car on Left, Text on Right)
   // -------------------------------------------------------------
-  const renderSlide1 = () => (
-    <div className="w-full flex-shrink-0 relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
+  const renderSlide1 = (isActive) => (
+    <div className="w-full h-full relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
       {/* Background Image & Vignettes */}
       <div className="absolute inset-0 z-0">
         <div
-          className="w-full h-full bg-no-repeat bg-cover bg-left md:bg-[left_center]"
+          className={`w-full h-full bg-no-repeat bg-cover bg-left md:bg-[left_center] transition-transform duration-1000 ease-out ${
+            isActive ? 'scale-100' : 'scale-105'
+          }`}
           style={{
             backgroundImage: `url('/images/hero/revox-rear-seat-clean.jpg')`,
           }}
@@ -227,26 +304,51 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
         </div>
       </div>
 
-      {/* Slide 1 Content (Locked into RIGHT columns, CĂN LỀ PHẢI, Không bị đè chữ) */}
+      {/* Slide 1 Content (Anchored to the RIGHT column, Right-Aligned) */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 w-full">
-          {/* Empty left spacer column for medium/large desktop */}
+          {/* Spacer on the left */}
           <div className="hidden md:block md:col-span-4 lg:col-span-4 xl:col-span-5 pointer-events-none" aria-hidden="true" />
 
-          {/* Right column: Content strictly anchored to the right half and RIGHT-ALIGNED (Căn lề phải) */}
+          {/* Right column: Content strictly anchored to the right half and RIGHT-ALIGNED */}
           <div className="md:col-span-8 lg:col-span-8 xl:col-span-7 flex flex-col items-end text-right ml-auto w-full">
-            {/* Main Title (Right-Aligned, Two clean non-overlapping lines) */}
+            
+            {/* Top Category Tag with Motion */}
+            <div
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
+                isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-200">
+                Tiêu chuẩn phục hồi & đổi màu cao cấp
+              </span>
+            </div>
+
+            {/* Main Title with Motion */}
             <h1 className="font-black tracking-tight leading-[1.12] sm:leading-[1.16] font-heading text-right w-full">
-              <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight whitespace-nowrap">
+              <span
+                className={`block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight whitespace-nowrap transition-all duration-700 delay-100 ease-out ${
+                  isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
+                }`}
+              >
                 ĐÁNH THỨC
               </span>
-              <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_24px_rgba(229,29,36,0.6)] whitespace-nowrap mt-1 sm:mt-2">
+              <span
+                className={`block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)] whitespace-nowrap mt-1 sm:mt-2 transition-all duration-700 delay-200 ease-out ${
+                  isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
+                }`}
+              >
                 VẺ ĐẸP NỘI THẤT
               </span>
             </h1>
 
-            {/* Subheading (Right-Aligned) */}
-            <div className="mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] text-right">
+            {/* Subheading with Motion */}
+            <div
+              className={`mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] text-right transition-all duration-700 delay-300 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <p className="text-white/95 font-medium">
                 Tái tạo màu sắc, phục hồi bề mặt da,
               </p>
@@ -255,8 +357,12 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               </p>
             </div>
 
-            {/* Action Buttons (Right-Aligned) */}
-            <div className="mt-8 sm:mt-9 flex flex-wrap items-center justify-end gap-3.5 sm:gap-4 w-full">
+            {/* Action Buttons with Motion */}
+            <div
+              className={`mt-8 sm:mt-9 flex flex-wrap items-center justify-end gap-3.5 sm:gap-4 w-full transition-all duration-700 delay-450 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <Link
                 to="/giai-phap"
                 className="group relative inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-[#D71920] via-[#E51D24] to-[#FF2E3F] text-white font-bold text-sm sm:text-base border border-white/20 shadow-[0_0_28px_rgba(229,29,36,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:shadow-[0_0_40px_rgba(229,29,36,0.9)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
@@ -276,8 +382,12 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               </button>
             </div>
 
-            {/* 3 Features Row (Right-Aligned) */}
-            <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full">
+            {/* 3 Features Row with Motion */}
+            <div
+              className={`mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full transition-all duration-700 delay-600 ease-out ${
+                isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+              }`}
+            >
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-5 sm:gap-6 md:gap-8">
                 <div className="flex items-center gap-2.5 sm:gap-3">
                   <div className="text-white flex-shrink-0">
@@ -332,24 +442,61 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
     </div>
   );
 
+  // Compute CSS classes for each slide to ensure 100% reliable leftward slide-in/out
+  const getSlideClass = (slideIdx) => {
+    const base = 'absolute inset-0 w-full h-full overflow-hidden ';
+    if (isAnimating) {
+      if (currentSlide === slideIdx) {
+        return base + 'z-20 animate-hero-slide-in pointer-events-auto';
+      }
+      if (prevSlide === slideIdx) {
+        return base + 'z-10 animate-hero-slide-out pointer-events-none';
+      }
+      return base + 'z-0 opacity-0 pointer-events-none';
+    }
+    // Static state (resting)
+    if (currentSlide === slideIdx) {
+      return base + 'z-10 opacity-100 translate-x-0 pointer-events-auto';
+    }
+    return base + 'z-0 opacity-0 pointer-events-none';
+  };
+
   return (
     <section
       className="relative w-full min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen bg-[#07080a] text-white overflow-hidden select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
-      {/* 2-Slide Smooth Horizontal Carousel Track */}
-      <div
-        className="flex w-full h-full transition-transform duration-1000 ease-in-out will-change-transform"
-        style={{
-          transform: `translateX(-${currentSlide * 100}%)`,
-        }}
-      >
-        {/* Slide 0: Front Cockpit (Text on Left) */}
-        {renderSlide0()}
+      {/* 100% Reliable GPU Accelerated Keyframes for Unidirectional Leftward Transitions */}
+      <style>{`
+        @keyframes heroSlideOutLeft {
+          0% { transform: translateX(0%); opacity: 1; }
+          100% { transform: translateX(-100%); opacity: 0.2; }
+        }
+        @keyframes heroSlideInRight {
+          0% { transform: translateX(100%); opacity: 0.6; }
+          100% { transform: translateX(0%); opacity: 1; }
+        }
+        .animate-hero-slide-out {
+          animation: heroSlideOutLeft 1000ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+          will-change: transform, opacity;
+        }
+        .animate-hero-slide-in {
+          animation: heroSlideInRight 1000ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+          will-change: transform, opacity;
+        }
+      `}</style>
 
-        {/* Slide 1: Luxury Rear Cabin (Text on Right) */}
-        {renderSlide1()}
+      {/* Slide 0 Container */}
+      <div className={getSlideClass(0)}>
+        {renderSlide0(currentSlide === 0 && hasMounted)}
+      </div>
+
+      {/* Slide 1 Container */}
+      <div className={getSlideClass(1)}>
+        {renderSlide1(currentSlide === 1)}
       </div>
     </section>
   );

@@ -11,7 +11,6 @@ import { ProjectsShowcase } from './components/ProjectsShowcase';
 import { ProcessTimeline } from './components/ProcessTimeline';
 import { PartnersSection } from './components/PartnersSection';
 import { KnowledgePreview } from './components/KnowledgePreview';
-import { CtaSection } from './components/CtaSection';
 
 export const HomePage = () => {
   const { onOpenConsultation } = useOutletContext();
@@ -50,9 +49,6 @@ export const HomePage = () => {
 
       {/* Section 11: Tin tức và kiến thức */}
       <KnowledgePreview />
-
-      {/* Section 12: CTA tư vấn nền đen */}
-      <CtaSection onOpenConsultation={() => onOpenConsultation()} />
     </div>
   );
 };

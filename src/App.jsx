@@ -13,6 +13,7 @@ import { KnowledgePage } from './pages/Knowledge/KnowledgePage';
 import { ArticleDetailPage } from './pages/Knowledge/ArticleDetailPage';
 import { PricingPage } from './pages/Pricing/PricingPage';
 import { ContactPage } from './pages/Contact/ContactPage';
+import { AdminDashboardPage } from './pages/Admin/AdminDashboardPage';
 
 export function App() {
   return (
@@ -30,6 +31,7 @@ export function App() {
         <Route path="kien-thuc/:id" element={<ArticleDetailPage />} />
         <Route path="bao-gia" element={<PricingPage />} />
         <Route path="lien-he" element={<ContactPage />} />
+        <Route path="admin" element={<AdminDashboardPage />} />
       </Route>
 
       {/* 2. Standalone Interactive Interior Refinishing Studio */}

@@ -108,6 +108,15 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenConsultation }) => {
             <FileText className="w-3.5 h-3.5 text-revox-red" />
             <span>Xem bảng báo giá chi tiết</span>
           </Link>
+
+          <Link
+            to="/admin"
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-revox-red" />
+            <span>Cổng Quản Trị (Admin Portal)</span>
+          </Link>
         </div>
       </div>
     </div>

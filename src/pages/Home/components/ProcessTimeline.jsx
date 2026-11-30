@@ -28,46 +28,53 @@ export const ProcessTimeline = () => {
         {/* 4-Step Horizontal Timeline Grid */}
         <StaggerContainer
           staggerDelay={130}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 relative"
         >
-          {applicationProcessSteps.map((step, index) => {
+          {applicationProcessSteps.map((step) => {
             const Icon = iconMap[step.step] || CheckCircle;
 
             return (
               <div
                 key={step.step}
-                className="relative z-10 flex flex-col bg-white rounded-3xl p-6 border border-revox-neutral-border shadow-card hover:shadow-card-hover hover:border-revox-red/50 transition-all duration-300 group hover:-translate-y-1.5 h-full"
+                className="relative z-10 flex flex-col bg-white rounded-3xl p-5 border border-revox-neutral-border shadow-card hover:shadow-card-hover hover:border-revox-red/50 transition-all duration-300 group hover:-translate-y-1.5 h-full overflow-hidden"
               >
-                {/* Step Header with Big Number & Icon */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-revox-red text-white flex items-center justify-center font-black text-xl shadow-red-glow group-hover:scale-110 transition-transform">
+                {/* Step Image Container with Badges */}
+                <div className="relative aspect-[16/11] w-full rounded-2xl overflow-hidden mb-5 bg-revox-dark/5 shadow-inner">
+                  <img
+                    src={step.image || `/images/process/step-${parseInt(step.step, 10)}.jpg`}
+                    alt={step.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    loading="lazy"
+                  />
+                  {/* Subtle top gradient shadow for badge contrast */}
+                  <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/50 via-black/20 to-transparent pointer-events-none" />
+
+                  {/* Step Number Badge */}
+                  <div className="absolute top-3 left-3 w-10 h-10 rounded-xl bg-revox-red text-white flex items-center justify-center font-black text-sm shadow-red-glow group-hover:scale-105 transition-transform">
                     {step.step}
                   </div>
-                  <div className="w-10 h-10 rounded-xl bg-revox-light text-revox-dark flex items-center justify-center border border-revox-neutral-border">
-                    <Icon className="w-5 h-5 text-revox-red" />
+
+                  {/* Icon Badge */}
+                  <div className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/60 backdrop-blur-md text-white flex items-center justify-center border border-white/20 shadow-sm">
+                    <Icon className="w-4 h-4 text-white" />
                   </div>
                 </div>
 
                 {/* Duration Badge */}
-                <span className="text-[10px] font-bold tracking-wider uppercase text-revox-neutral-dark mb-2 block">
+                <span className="text-[10px] font-bold tracking-wider uppercase text-revox-neutral-dark mb-1.5 block">
                   Thời lượng: {step.duration}
                 </span>
 
                 {/* Step Title */}
-                <h3 className="text-base font-bold text-revox-dark mb-2 group-hover:text-revox-red transition-colors">
+                <h3 className="text-base font-bold text-revox-dark mb-4 group-hover:text-revox-red transition-colors">
                   {step.name}
                 </h3>
 
-                {/* Description */}
-                <p className="text-xs text-revox-neutral-dark leading-relaxed mb-4 flex-1">
-                  {step.desc}
-                </p>
-
                 {/* Action Items List */}
-                <div className="pt-3 border-t border-revox-neutral-border/60 space-y-1.5 text-[11px] text-revox-dark">
+                <div className="pt-3 border-t border-revox-neutral-border/60 space-y-2 text-[11px] text-revox-dark flex-1">
                   {step.keyActions.map((action, aIdx) => (
                     <div key={aIdx} className="flex items-center gap-1.5">
-                      <span className="w-1 h-1 rounded-full bg-revox-red" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-revox-red flex-shrink-0" />
                       <span className="line-clamp-1">{action}</span>
                     </div>
                   ))}

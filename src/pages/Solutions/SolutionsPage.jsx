@@ -74,25 +74,40 @@ export const SolutionsPage = () => {
                   id={sol.id}
                   className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-8 border-t border-revox-neutral-border/60 ${index === 0 ? 'border-t-0 pt-0' : ''}`}
                 >
-                  {/* Image Column */}
+                  {/* Image/Video Column */}
                   <div className={`lg:col-span-6 ${isEven ? 'order-1' : 'order-1 lg:order-2'}`}>
                     <Reveal variant={isEven ? 'fade-right' : 'fade-left'} duration={700}>
                       <div className="relative rounded-3xl overflow-hidden shadow-card border border-revox-neutral-border aspect-[16/10] group bg-revox-dark">
-                        <img
-                          src={sol.image}
-                          alt={sol.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = '/images/about/solution-01.jpg';
-                          }}
-                        />
+                        {sol.id === 'doi-mau' ? (
+                          <div className="relative w-full h-full">
+                            <video
+                              src="/videos/doi-mau-noi-that.mp4"
+                              poster={sol.image}
+                              autoPlay
+                              loop
+                              muted
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                          </div>
+                        ) : (
+                          <img
+                            src={sol.image}
+                            alt={sol.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = '/images/about/solution-01.jpg';
+                            }}
+                          />
+                        )}
                         <div className="absolute top-4 left-4 w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md text-revox-red flex items-center justify-center font-black text-sm shadow-md">
                           {sol.number}
                         </div>
                         <div className="absolute bottom-4 left-4 right-4 text-white">
                           <span className="text-[11px] font-semibold bg-revox-red/90 px-2.5 py-0.5 rounded text-white">
-                            {sol.tagline}
+                            {sol.id === 'doi-mau' ? 'Video thực tế thi công' : sol.tagline}
                           </span>
                         </div>
                       </div>

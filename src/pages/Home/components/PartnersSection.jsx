@@ -1,18 +1,9 @@
 import React from 'react';
-import { Star, Quote, Building2, ShieldCheck } from 'lucide-react';
+import { Star, Quote, ShieldCheck } from 'lucide-react';
 import { SectionHeading } from '../../../components/common/SectionHeading';
-import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
+import { Reveal } from '../../../components/common/Reveal';
 
 export const PartnersSection = () => {
-  const partners = [
-    { name: "VietNam Auto Garage Network", city: "Hà Nội", type: "Chuỗi 12 Garage liên kết" },
-    { name: "Bavaria German Auto Service", city: "TP. Hồ Chí Minh", type: "Chuyên xe Đức" },
-    { name: "Signature Detailing Studio", city: "Đà Nẵng", type: "Chăm sóc xe sang" },
-    { name: "Apex Leather Works", city: "Hải Phòng", type: "Xưởng phục hồi nội thất" },
-    { name: "Sài Gòn Car Spa Center", city: "TP. Hồ Chí Minh", type: "Detailing cao cấp" },
-    { name: "Thăng Long Auto Care", city: "Hà Nội", type: "Dịch vụ đồng sơn & nội thất" }
-  ];
-
   const testimonials = [
     {
       quote: "Trước đây khi xe Mercedes hay Porsche vào xưởng bị dính nhựa táp-lô hoặc rạn da ghế, chúng tôi toàn phải tìm thợ ngoài chắp vá rất rủi ro. Từ khi chuyển giao trọn gói công nghệ và hóa chất REVOX, xưởng đã tự làm chủ 100% dịch vụ, doanh thu mảng nội thất tăng thêm gần 70 triệu mỗi tháng.",
@@ -36,31 +27,12 @@ export const PartnersSection = () => {
         
         {/* Section Heading */}
         <SectionHeading
-          badge="MẠNG LƯỚI ĐỐI TÁC"
+          badge="Ý KIẾN ĐỐI TÁC"
           title="Được Tin Dùng Bởi Hơn 500+ Garage &"
           highlight="Detailing Studio Toàn Quốc"
           description="Đồng hành cùng các trung tâm dịch vụ ô tô hàng đầu trong việc nâng cao tiêu chuẩn chất lượng và tối ưu hóa lợi nhuận dịch vụ."
           align="center"
         />
-
-        {/* Partners Grid */}
-        <StaggerContainer
-          staggerDelay={80}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-16"
-        >
-          {partners.map((p, index) => (
-            <div
-              key={index}
-              className="bg-white p-4 rounded-2xl border border-revox-neutral-border text-center flex flex-col items-center justify-center min-h-[100px] shadow-sm hover:shadow-card hover:border-revox-red/40 transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className="w-8 h-8 rounded-full bg-revox-light flex items-center justify-center mb-2 text-revox-red">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <h4 className="text-xs font-bold text-revox-dark line-clamp-1">{p.name}</h4>
-              <span className="text-[10px] text-revox-neutral-dark mt-0.5">{p.city}</span>
-            </div>
-          ))}
-        </StaggerContainer>
 
         {/* 2 Testimonials Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
