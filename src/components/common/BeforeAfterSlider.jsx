@@ -68,22 +68,18 @@ export const BeforeAfterSlider = ({
         loading="lazy"
       />
 
-      {/* Before Image (Clipped) */}
+      {/* Before Image (Clipped with clip-path for pixel-accurate alignment at all sizes) */}
       <div
         className="absolute inset-0 overflow-hidden"
-        style={{ width: `${sliderPosition}%` }}
+        style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
       >
         <img
           src={beforeImage}
           alt="Trước phục hồi"
-          className="absolute inset-0 w-full h-full object-cover max-w-none"
-          style={{
-            width: containerRef.current ? `${containerRef.current.offsetWidth}px` : '100%',
-            height: '100%'
-          }}
+          className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
         />
-        {/* Subtle dark tint to emphasize worn state */}
+        {/* Subtle dark tint to emphasize before state */}
         <div className="absolute inset-0 bg-black/10 pointer-events-none" />
       </div>
 

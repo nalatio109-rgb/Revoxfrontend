@@ -6,6 +6,7 @@ import { Badge } from '../../components/common/Badge';
 import { ColorSwatchSelector } from '../../components/common/ColorSwatchSelector';
 import { ProductCard } from '../../components/common/ProductCard';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { 
   ShieldCheck, 
   Droplets, 
@@ -320,8 +321,10 @@ export const ProductDetailPage = () => {
       )}
 
       {/* CTA Bottom */}
-      <section className="py-12 bg-revox-dark text-white">
-        <Reveal variant="fade-up" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <section className="relative overflow-hidden py-12 bg-[#09090B] text-white">
+        <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+        <DarkParticleNetwork density="low" maxDistance={135} opacity={0.9} />
+        <Reveal variant="fade-up" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="text-xl sm:text-2xl font-bold">Cần Tư Vấn Kỹ Thuật Cho Ca Bệnh Xe Cụ Thể?</h3>
             <p className="text-xs sm:text-sm text-revox-neutral mt-1">

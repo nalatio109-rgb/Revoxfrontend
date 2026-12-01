@@ -4,6 +4,7 @@ import { Phone, Mail, MapPin, ArrowRight, ShieldCheck, Award, Sparkles, CheckCir
 import { companyInfo } from '../data/companyInfo';
 import { apiService } from '../services/apiService';
 import { RevoxLogo } from '../components/common/RevoxLogo';
+import { DarkParticleNetwork } from '../components/common/DarkParticleNetwork';
 
 export const Footer = ({ onOpenConsultation }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -26,14 +27,17 @@ export const Footer = ({ onOpenConsultation }) => {
   };
 
   return (
-    <footer className="bg-revox-dark text-white pt-10 pb-8 border-t border-white/10 relative overflow-hidden">
-      {/* Background tech accent glow */}
+    <footer className="bg-[#09090B] text-white pt-10 pb-8 border-t border-white/10 relative overflow-hidden">
+      {/* Subtle faint square grid pattern */}
+      <div className="absolute inset-0 bg-tech-grid-dark opacity-70 pointer-events-none" />
+      {/* Animated constellation dots & connecting lines */}
+      <DarkParticleNetwork density="normal" maxDistance={140} opacity={0.9} />
+      {/* Subtle REVOX crimson ambient glow */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-revox-red/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Newsletter bar - Compact & Sleek */}
-        <div className="bg-revox-dark-surface/90 p-4 sm:p-5 rounded-2xl border border-white/10 mb-8 flex flex-col lg:flex-row items-center justify-between gap-4 shadow-dark-glow">
+        <div className="bg-[#141417] p-4 sm:p-5 rounded-2xl border border-white/10 mb-8 flex flex-col lg:flex-row items-center justify-between gap-4 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
           <div className="max-w-xl text-center lg:text-left">
             <span className="text-[11px] font-bold text-revox-red uppercase tracking-widest inline-flex items-center gap-1.5 mb-1">
               <Sparkles className="w-3 h-3" />

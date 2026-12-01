@@ -6,6 +6,7 @@ import { companyInfo } from '../../data/companyInfo';
 import { faqData } from '../../data/faqData';
 import { apiService } from '../../services/apiService';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { 
   MapPin, 
   Phone, 
@@ -411,8 +412,10 @@ export const ContactPage = () => {
       </section>
 
       {/* 4. CTA Cuối Nền Đen */}
-      <section className="py-20 bg-revox-dark text-white text-center">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative overflow-hidden py-20 bg-[#09090B] text-white text-center">
+        <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+        <DarkParticleNetwork density="normal" maxDistance={145} opacity={0.9} />
+        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <Badge variant="darkRed">KẾT NỐI HỢP TÁC</Badge>
           <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
             Sẵn sàng nâng cấp giải pháp phục hồi nội thất?

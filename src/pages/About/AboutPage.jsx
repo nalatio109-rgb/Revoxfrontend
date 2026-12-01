@@ -1,348 +1,413 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { SectionHeading } from '../../components/common/SectionHeading';
+import {
+  Package,
+  ArrowRight,
+  Warehouse,
+  Sparkles,
+  UserCheck,
+  Store,
+  Car,
+  FlaskConical,
+  FileText,
+  Headphones,
+  Handshake,
+  ChevronDown,
+  PhoneCall
+} from 'lucide-react';
+import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
-import { ShieldCheck, Target, Award, Sparkles, CheckCircle2, ArrowRight, PhoneCall, Layers, Wrench, Package, GraduationCap, Palette, HelpCircle } from 'lucide-react';
-import { companyInfo } from '../../data/companyInfo';
-import { faqData } from '../../data/faqData';
+import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 
 export const AboutPage = () => {
   const { onOpenConsultation } = useOutletContext();
 
+  const prpPillars = [
+    {
+      letter: 'P',
+      title: 'PROTECTION',
+      desc: 'Bảo vệ bề mặt nội thất.'
+    },
+    {
+      letter: 'R',
+      title: 'RESTORATION',
+      desc: 'Phục hồi những bề mặt đã xuống cấp.'
+    },
+    {
+      letter: 'P',
+      title: 'PERFORMANCE',
+      desc: 'Tối ưu hiệu quả thi công và chất lượng hoàn thiện.'
+    }
+  ];
+
+  const positioningPoints = [
+    {
+      num: '01',
+      title: 'Chất lượng',
+      desc: 'Tập trung vào độ bám dính, màu sắc, độ hoàn thiện.'
+    },
+    {
+      num: '02',
+      title: 'Kỹ thuật',
+      desc: 'Phát triển sản phẩm gắn liền với quy trình thực tế.'
+    },
+    {
+      num: '03',
+      title: 'Đồng hành',
+      desc: 'Hỗ trợ gara và kỹ thuật viên trong quá trình triển khai.'
+    }
+  ];
+
   const ecosystemItems = [
     {
-      title: "Dịch vụ sơn nội thất cho Garage & Đối tác",
-      desc: "Thi công sơn nhựa, sơn da và màu sắc theo nhu cầu của garage và đối tác chuyên nghiệp.",
-      icon: Wrench,
-      image: "/images/fanpage/giai_phap_16.jpg",
-      link: "/giai-phap#gia-cong-son"
+      title: 'Dịch vụ sơn nội thất cho Garage & Đối tác',
+      desc: 'Thi công sơn nhựa, sơn da và màu sắc theo nhu cầu của garage và đối tác.',
+      image: '/images/solutions/garage-service.jpg',
+      link: '/giai-phap#gia-cong-son'
     },
     {
-      title: "Phân phối vật tư chuyên dụng",
-      desc: "Cung cấp đầy đủ 47+ mã sản phẩm, sơn và phụ kiện thi công nội thất chuẩn OEM.",
-      icon: Package,
-      image: "/images/fanpage/test_son_21.jpg",
-      link: "/san-pham"
+      title: 'Phân phối vật tư',
+      desc: 'Cung cấp sản phẩm và vật tư thi công nội thất.',
+      image: '/images/solutions/supplies-distribution.jpg',
+      link: '/giai-phap#phan-phoi-vat-tu'
     },
     {
-      title: "Đào tạo thực hành thực chiến",
-      desc: "Chương trình đào tạo nghề sơn & phục hồi nội thất ô tô thực chiến trực tiếp tại xưởng.",
-      icon: GraduationCap,
-      image: "/images/fanpage/quy_trinh_4_buoc_15.jpg",
-      link: "/giai-phap#dao-tao"
+      title: 'Đào tạo',
+      desc: 'Đào tạo kỹ thuật phục hồi nội thất ô tô.',
+      image: '/images/training/hero.jpg',
+      link: '/giai-phap#dao-tao'
     },
     {
-      title: "Đổi màu nội thất ô tô",
-      desc: "Giải pháp đổi màu và tái tạo bề mặt taplo, tapi cửa, yên ngựa và ghế da theo yêu cầu.",
-      icon: Palette,
-      image: "/images/fanpage/bang_mau_9.jpg",
-      link: "/giai-phap#doi-mau"
+      title: 'Đổi màu nội thất',
+      desc: 'Giải pháp thay đổi màu sắc nội thất ô tô.',
+      image: '/images/color-change/hero.jpg',
+      link: '/giai-phap#doi-mau'
     }
   ];
 
-  const galleryImages = [
-    '/images/fanpage/hop_tac_1.jpg',
-    '/images/fanpage/bang_mau_6.jpg',
-    '/images/fanpage/bang_mau_9.jpg',
-    '/images/fanpage/quy_trinh_4_buoc_15.jpg',
-    '/images/real/IMG_2146.WEBP',
-    '/images/real/IMG_2147.WEBP',
-    '/images/real/IMG_2149.WEBP',
-    '/images/real/IMG_2150.WEBP',
-    '/images/real/IMG_2151.WEBP',
-    '/images/real/IMG_2152.WEBP',
-    '/images/real/IMG_2153.WEBP',
-    '/images/real/IMG_2155.WEBP'
-  ];
-
-  const fanpageArticles = [
-    {
-      title: "Hợp Tác Cùng REVOX - Doanh Thu Tăng Tốc Cho Garage",
-      desc: "Giải pháp chuyển giao công nghệ sơn phục hồi nội thất giúp xưởng tăng trưởng lợi nhuận bền vững với chi phí đầu tư ban đầu thấp.",
-      tag: "Hợp Tác Kinh Doanh",
-      image: "/images/fanpage/hop_tac_1.jpg"
-    },
-    {
-      title: "Một Bảng Màu, Ngàn Phong Cách Cho Không Gian Nội Thất Ô Tô",
-      desc: "Hệ thống màu sơn da Nappa đa dạng chuẩn OEM từ đỏ đô sang trọng, nâu da bò, đen satin đến be cao cấp cho mọi dòng xe sang.",
-      tag: "Bảng Màu OEM",
-      image: "/images/fanpage/bang_mau_6.jpg"
-    },
-    {
-      title: "Sơn Đẹp Như Mới Với Quy Trình Sơn Nhựa Chuẩn 4 Bước",
-      desc: "Chi tiết các công đoạn bóc tách keo cao su, kích bám bề mặt nhựa PP/ABS và dập lại vân sần nguyên bản như vừa xuất xưởng.",
-      tag: "Kỹ Thuật Thi Công",
-      image: "/images/fanpage/quy_trinh_4_buoc_15.jpg"
-    },
-    {
-      title: "Giải Pháp Toàn Diện Phục Hồi & Đổi Màu Nội Thất Ô Tô",
-      desc: "Khắc phục triệt để tình trạng da ghế bị rạn nứt chân chim, sờn màu và táp-lô dính chảy bằng công nghệ sơn gốc nước chuyên biệt.",
-      tag: "Giải Pháp Kỹ Thuật",
-      image: "/images/fanpage/giai_phap_17.jpg"
-    },
-    {
-      title: "Đại Lý Nội Thất Ô Tô: 'Chốt' Gì Để Đón Đầu Xu Hướng?",
-      desc: "Phân tích xu hướng cá nhân hóa nội thất xe hơi và cơ hội dẫn đầu thị trường chăm sóc nội thất ô tô trong giai đoạn tới.",
-      tag: "Xu Hướng Thị Trường",
-      image: "/images/fanpage/dai_ly_20.jpg"
-    },
-    {
-      title: "Đặc Quyền Cho Chủ Xưởng: Test Sơn Trước, Nhập Lô Sau",
-      desc: "Chính sách gửi mẫu thử trực tiếp để kỹ thuật viên tự tay trải nghiệm độ bám, độ mờ satin trước khi quyết định hợp tác.",
-      tag: "Chính Sách Đối Tác",
-      image: "/images/fanpage/test_son_21.jpg"
-    }
+  const productTags = [
+    'Sơn nhựa VPL',
+    'Sơn da DL-1',
+    'Sơn lót',
+    'Lớp phủ bảo vệ',
+    'Dung dịch xử lý',
+    'Vật tư thi công'
   ];
 
   const targetAudiences = [
-    { title: "Garage Ô Tô", desc: "Mở rộng dịch vụ sơn và phục hồi nội thất để gia tăng doanh thu trên mỗi lượt xe sửa chữa." },
-    { title: "Detailing Studio", desc: "Nâng tầm dịch vụ chăm sóc xe sang, bảo toàn độ mờ satin và chất da zin nguyên bản." },
-    { title: "Đơn vị phục hồi xe", desc: "Giải pháp tái tạo diện mạo nội thất xe lướt, xe qua sử dụng với chi phí tối ưu." },
-    { title: "Kỹ thuật viên độc lập", desc: "Học nghề bài bản, làm chủ kỹ thuật và trang bị bộ đồ nghề cơ động để tự tin nhận việc." }
+    { label: 'Gara ô tô', icon: Warehouse },
+    { label: 'Detailing Studio', icon: Sparkles },
+    { label: 'Kỹ thuật viên', icon: UserCheck },
+    { label: 'Đại lý', icon: Store },
+    { label: 'Nhà phân phối', icon: Package },
+    { label: 'Đơn vị phục hồi xe', icon: Car }
   ];
 
-  const brandHeroTabs = [
+  const philosophyItems = [
     {
-      id: 'partner',
-      label: 'Đội ngũ & Garage',
-      badge: 'Chuyên Gia REVOX',
-      title: 'Đồng hành cùng +200 xưởng & Garage ô tô',
-      desc: 'Tư vấn kỹ thuật và chuyển giao trực tiếp tại garage',
-      image: '/images/fanpage/hop_tac_1.jpg'
+      letter: 'P',
+      title: 'Bảo vệ tốt hơn',
+      desc: 'Lớp phủ bảo vệ chuyên dụng giúp kéo dài tuổi thọ bề mặt nội thất.'
     },
     {
-      id: 'cockpit',
-      label: 'Khoang lái xe sang',
-      badge: 'Chuẩn Màu OEM',
-      title: 'Đổi màu nội thất cao cấp với sơn REVOX',
-      desc: 'Sơn nhựa & sơn da Nappa đỏ đô phong cách thể thao',
-      image: '/images/fanpage/bang_mau_9.jpg'
+      letter: 'R',
+      title: 'Phục hồi chính xác hơn',
+      desc: 'Hệ thống sơn và quy trình giúp tái tạo bề mặt đúng kỹ thuật.'
     },
     {
-      id: 'before_after',
-      label: 'Trước & Sau (BMW)',
-      badge: 'Before & After',
-      title: 'Phục hồi toàn diện nội thất xe sang',
-      desc: 'Hình ảnh thực tế thi công hoàn thiện nội thất BMW',
-      image: '/images/real/IMG_2149.WEBP'
-    },
-    {
-      id: 'process',
-      label: 'Quy trình 4 bước',
-      badge: 'Quy Trình Chuẩn',
-      title: 'Tiêu chuẩn sơn nhựa nội thất 4 bước khép kín',
-      desc: 'Kiểm soát nghiêm ngặt độ bám, màu sắc và vân da',
-      image: '/images/fanpage/quy_trinh_4_buoc_15.jpg'
+      letter: 'P',
+      title: 'Hiệu quả cao hơn',
+      desc: 'Sản phẩm tối ưu cho thi công, tiết kiệm thời gian và chi phí.'
     }
   ];
 
-  const [activeHeroTab, setActiveHeroTab] = useState(0);
+  const commitments = [
+    { label: 'Sản phẩm chuyên dụng', icon: FlaskConical },
+    { label: 'Thông tin rõ ràng', icon: FileText },
+    { label: 'Hỗ trợ kỹ thuật', icon: Headphones },
+    { label: 'Đồng hành cùng đối tác', icon: Handshake }
+  ];
+
+  const galleryImages = [
+    { src: '/images/about/gallery-01.jpg', alt: 'Bộ chi tiết nhựa & trần nội thất phục hồi đồng bộ REVOX' },
+    { src: '/images/about/gallery-02.jpg', alt: 'Bề mặt nhựa phục hồi đen mờ chuẩn OEM' },
+    { src: '/images/about/gallery-03.jpg', alt: 'Trần nỉ nội thất hoàn thiện đồng màu' },
+    { src: '/images/about/gallery-04.jpg', alt: 'Chi tiết cột & ốp nhựa sau khi sơn phủ REVOX' },
+    { src: '/images/about/gallery-05.jpg', alt: 'Khoang hành khách hoàn thiện da và nhựa đen satin' },
+    { src: '/images/about/gallery-06.jpg', alt: 'Hoàn thiện trần và nội thất khoang xe thực tế' }
+  ];
+
+  const processSteps = [
+    { num: '1', label: 'Đánh giá bề mặt', image: '/images/process/step-1.jpg?v=2' },
+    { num: '2', label: 'Lựa chọn giải pháp', image: '/images/process/step-2.jpg?v=2' },
+    { num: '3', label: 'Thi công', image: '/images/process/step-3.jpg?v=2' },
+    { num: '4', label: 'Kiểm tra hoàn thiện', image: '/images/process/step-4.jpg?v=2' }
+  ];
+
+  const aboutFaqs = [
+    {
+      question: 'REVOX chuyên về sản phẩm gì?',
+      answer: 'Sơn và phục hồi nội thất ô tô: sơn nhựa VPL, sơn da DL-1, lớp phủ bảo vệ, dung dịch xử lý.'
+    },
+    {
+      question: 'Sơn REVOX sử dụng cho vật liệu nào?',
+      answer: 'Nhựa ABS, PC, PP và da nội thất ô tô.'
+    },
+    {
+      question: 'REVOX có hỗ trợ gara không?',
+      answer: 'Có. Hỗ trợ kỹ thuật, tư vấn sản phẩm và giải pháp thi công.'
+    },
+    {
+      question: 'REVOX có đào tạo kỹ thuật không?',
+      answer: 'Có. Khóa đào tạo thực hành cho kỹ thuật viên.'
+    },
+    {
+      question: 'REVOX có nhận sơn theo màu yêu cầu không?',
+      answer: 'REVOX tiếp nhận nhu cầu sơn nhựa, sơn da theo màu yêu cầu và tư vấn phương án phù hợp.'
+    },
+    {
+      question: 'REVOX có phân phối vật tư không?',
+      answer: 'Có. Cung cấp đầy đủ vật tư sơn và phụ kiện.'
+    },
+    {
+      question: 'REVOX hoạt động ở khu vực nào?',
+      answer: 'Đà Nẵng và phục vụ khách hàng trên toàn quốc.'
+    },
+    {
+      question: 'Làm sao liên hệ REVOX?',
+      answer: 'Hotline 079 539 7519 hoặc đến 476 Nguyễn Tri Phương, Hòa Cường, Đà Nẵng.'
+    }
+  ];
 
   return (
-    <div className="animate-fade-in pb-20">
-      {/* REVOX là ai? */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            
-            {/* Left Column: Image with Quick Switcher */}
-            <div className="lg:col-span-6 relative">
-              <Reveal variant="fade-right" duration={800}>
-                <div>
-                  {/* Main Display Frame */}
-                  <div className="rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border aspect-[4/3] relative bg-revox-dark group">
-                    <img
-                      key={brandHeroTabs[activeHeroTab].image}
-                      src={brandHeroTabs[activeHeroTab].image}
-                      alt={brandHeroTabs[activeHeroTab].title}
-                      className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = '/images/fanpage/hop_tac_1.jpg';
-                      }}
-                    />
+    <div className="animate-fade-in">
+      {/* Breadcrumb */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-1">
+        <Breadcrumb items={[{ label: 'Giới thiệu' }]} />
+      </div>
 
-                    {/* Top Floating Badge */}
-                    <div className="absolute top-4 left-4 z-10 bg-revox-dark/85 backdrop-blur-md text-white py-1.5 px-3.5 rounded-full border border-white/20 shadow-lg flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                      <span className="text-xs font-bold tracking-wide">
-                        {brandHeroTabs[activeHeroTab].badge}
-                      </span>
-                    </div>
+      {/* 1. REVOX LÀ AI? */}
+      <section className="pt-8 pb-16 sm:pt-12 sm:pb-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Text + P / R / P */}
+            <Reveal variant="fade-right">
+              <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-5">
+                REVOX là ai?
+              </h2>
+              <p className="text-revox-dark text-base sm:text-lg font-bold leading-relaxed mb-3">
+                REVOX — chuyên sơn nhựa và sơn da nội thất ô tô.
+              </p>
+              <p className="text-revox-neutral-dark text-base sm:text-lg leading-relaxed mb-8">
+                Phát triển sản phẩm và giải pháp phục hồi, tái tạo và bảo vệ bề mặt nội thất, dành cho gara và kỹ thuật viên chuyên nghiệp.
+              </p>
 
-                    {/* Bottom Info Card */}
-                    <div className="absolute bottom-4 left-4 right-4 z-10 bg-revox-dark/90 backdrop-blur-md text-white p-3.5 rounded-2xl border border-white/10 shadow-xl">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-revox-red block">
-                            REVOX VIỆT NAM • 100% THỰC TẾ
-                          </span>
-                          <h4 className="text-sm font-bold text-white truncate">
-                            {brandHeroTabs[activeHeroTab].title}
-                          </h4>
-                        </div>
-                        <span className="text-[11px] text-revox-neutral shrink-0 hidden sm:inline-block">
-                          {activeHeroTab + 1}/{brandHeroTabs.length}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Thumbnail / Tab Switchers */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-                    {brandHeroTabs.map((tab, idx) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveHeroTab(idx)}
-                        className={`text-left p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${
-                          activeHeroTab === idx
-                            ? 'bg-revox-red text-white border-revox-red shadow-md font-bold'
-                            : 'bg-white hover:bg-revox-light text-revox-neutral-dark border-revox-neutral-border font-medium'
-                        }`}
-                      >
-                        <span className="block truncate">{tab.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-
-            {/* Right Column: Story */}
-            <div className="lg:col-span-6 space-y-5">
-              <Reveal variant="fade-left" delay={100}>
-                <span className="text-xs font-bold uppercase tracking-wider text-revox-red">
-                  TỔNG QUAN THƯƠNG HIỆU
-                </span>
-                <h2 className="text-3xl font-extrabold text-revox-dark tracking-tight leading-tight">
-                  REVOX là ai?
-                </h2>
-              </Reveal>
-
-              <Reveal variant="fade-left" delay={200}>
-                <p className="text-base text-revox-neutral-dark leading-relaxed font-semibold">
-                  REVOX — chuyên sơn nhựa và sơn da nội thất ô tô.
-                </p>
-                <p className="text-sm text-revox-neutral-dark leading-relaxed mt-2">
-                  Phát triển sản phẩm và giải pháp phục hồi, tái tạo và bảo vệ bề mặt nội thất, dành cho gara và kỹ thuật viên chuyên nghiệp tại Đà Nẵng và trên toàn quốc.
-                </p>
-              </Reveal>
-
-              <Reveal variant="fade-left" delay={300}>
-                <p className="text-sm text-revox-neutral-dark leading-relaxed">
-                  Chúng tôi không tiếp cận theo lối mòn của việc sửa chữa tạm bợ. Mọi sản phẩm từ keo vá, kem bả, lớp lót tăng bám cho đến sơn màu và lớp phủ hoàn thiện đều được nghiên cứu nghiêm ngặt để tương thích với từng loại nhựa kỹ thuật (PP, ABS, POM, PA6) và da ô tô.
-                </p>
-              </Reveal>
-
-              <Reveal variant="fade-up" delay={400}>
-                <div className="pt-2">
-                  <div className="p-4 rounded-2xl bg-revox-light border border-revox-neutral-border flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-revox-red text-white flex items-center justify-center font-black text-sm shrink-0 font-mono">
-                      OEM
+              <div className="space-y-4">
+                {prpPillars.map((item) => (
+                  <div key={item.title} className="flex gap-3.5 items-start">
+                    <div className="w-9 h-9 bg-revox-red rounded-lg flex items-center justify-center text-white font-black text-sm shrink-0 shadow-sm">
+                      {item.letter}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-revox-dark">Bảo vệ bề mặt nội thất</h4>
-                      <p className="text-xs text-revox-neutral-dark">Kéo dài tuổi thọ, chống tia UV và mài mòn theo thời gian.</p>
+                      <p className="font-bold text-revox-dark text-sm sm:text-base tracking-wide">
+                        {item.title}
+                      </p>
+                      <p className="text-revox-neutral-dark text-xs sm:text-sm mt-0.5">
+                        {item.desc}
+                      </p>
                     </div>
                   </div>
-                </div>
-              </Reveal>
-            </div>
+                ))}
+              </div>
+            </Reveal>
 
+            {/* Right Column: Minimalist Official REVOX Brand Identity Plaque */}
+            <Reveal variant="fade-left" delay={120}>
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border aspect-[16/11] bg-[#0B0D11] group">
+                <img
+                  src="/images/about/revox-luxury-interior-bg.jpg"
+                  alt="Nhận diện thương hiệu REVOX trên nền nội thất xe sang"
+                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#07080B]/85 via-[#07080B]/45 to-[#07080B]/55 pointer-events-none" />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 70% 60% at 50% 48%, rgba(7,8,11,0.58) 0%, rgba(7,8,11,0.18) 100%)'
+                  }}
+                />
+                <div className="absolute inset-4 sm:inset-5 rounded-2xl border border-white/10 pointer-events-none" />
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+                  <img
+                    src="/images/logo/revox/revox-main-logo-white.png"
+                    alt="REVOX Logo"
+                    className="h-11 sm:h-14 md:h-16 w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.75)] select-none"
+                  />
+                  <div className="w-12 h-[2px] bg-revox-red my-4 rounded-full shadow-[0_0_12px_rgba(201,31,44,0.8)]" />
+                  <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] text-white/90">
+                    Automotive Interior Coatings
+                  </p>
+                  <p className="mt-2 text-xs text-white/65 tracking-wide font-medium">
+                    Sơn nhựa &amp; sơn da nội thất ô tô chuẩn OEM
+                  </p>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 3. Không chỉ là sơn. Đó là một giải pháp phục hồi. */}
-      <section className="py-20 bg-revox-light/50 border-t border-b border-revox-neutral-border/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="TRIẾT LÝ PHÁT TRIỂN"
-            title="Không chỉ là sơn."
-            highlight="Đó là một giải pháp phục hồi."
-            description="REVOX không tập trung đơn thuần vào việc cung cấp một sản phẩm sơn. Mục tiêu là xây dựng một hệ sinh thái giúp người thi công có thể tiếp cận sản phẩm, vật tư, kỹ thuật và giải pháp phù hợp trong quá trình phục hồi nội thất ô tô."
-            align="center"
-          />
-
-          <StaggerContainer staggerDelay={120} className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-3xl border border-revox-neutral-border shadow-card hover:-translate-y-1.5 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-revox-red-light text-revox-red flex items-center justify-center mb-6">
-                <Target className="w-6 h-6" />
+      {/* 3. ĐỊNH VỊ — Không chỉ là sơn. Đó là một giải pháp phục hồi. */}
+      <section className="py-16 sm:py-20 bg-[#F5F5F5] border-t border-b border-revox-neutral-border/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-center">
+            {/* Left Column: REVOX Restoration Visual */}
+            <Reveal variant="fade-right">
+              <div className="rounded-3xl overflow-hidden shadow-xl border border-revox-neutral-border aspect-[4/3] bg-revox-dark group">
+                <img
+                  src="/images/about/revox-solution-hero.jpg"
+                  alt="Định vị thương hiệu REVOX - Giải pháp phục hồi nội thất ô tô"
+                  className="w-full h-full object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                />
               </div>
-              <h3 className="text-lg font-bold text-revox-dark mb-2">Tập trung vào độ bám dính, màu sắc & độ hoàn thiện</h3>
-              <p className="text-xs sm:text-sm text-revox-neutral-dark leading-relaxed">
-                Độ bám dính chắc chắn trên bề mặt khó sơn, màu sắc chuẩn xác dưới ánh sáng thực tế và độ mờ satin tự nhiên.
-              </p>
-            </div>
+            </Reveal>
 
-            <div className="bg-white p-8 rounded-3xl border border-revox-neutral-border shadow-card hover:-translate-y-1.5 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-revox-red-light text-revox-red flex items-center justify-center mb-6">
-                <Wrench className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-revox-dark mb-2">Phát triển sản phẩm gắn liền với quy trình thực tế</h3>
-              <p className="text-xs sm:text-sm text-revox-neutral-dark leading-relaxed">
-                Mỗi sản phẩm đều xuất phát từ chính các khó khăn thực tế mà kỹ thuật viên gặp phải khi thi công trên các dòng xe.
+            {/* Right Column: Positioning Copy + 01 / 02 / 03 */}
+            <Reveal variant="fade-left" delay={120}>
+              <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight leading-tight mb-5">
+                Không chỉ là sơn. Đó là một giải pháp phục hồi.
+              </h2>
+              <p className="text-revox-neutral-dark text-base sm:text-lg leading-relaxed mb-8">
+                REVOX không tập trung đơn thuần vào việc cung cấp một sản phẩm sơn. Mục tiêu là xây dựng một hệ sinh thái giúp người thi công có thể tiếp cận sản phẩm, vật tư, kỹ thuật và giải pháp phù hợp trong quá trình phục hồi nội thất ô tô.
               </p>
-            </div>
 
-            <div className="bg-white p-8 rounded-3xl border border-revox-neutral-border shadow-card hover:-translate-y-1.5 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-revox-red-light text-revox-red flex items-center justify-center mb-6">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="space-y-4">
+                {positioningPoints.map((pt) => (
+                  <div key={pt.num} className="flex gap-4 items-start">
+                    <span className="text-revox-red font-black text-xl font-heading leading-snug shrink-0">
+                      {pt.num}
+                    </span>
+                    <div>
+                      <p className="font-bold text-revox-dark text-base">{pt.title}</p>
+                      <p className="text-revox-neutral-dark text-sm mt-0.5 leading-relaxed">
+                        {pt.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <h3 className="text-lg font-bold text-revox-dark mb-2">An toàn sức khỏe trong khoang xe kín</h3>
-              <p className="text-xs sm:text-sm text-revox-neutral-dark leading-relaxed">
-                Hệ sơn da gốc nước VOC thấp, không chứa dung môi độc hại, an toàn tuyệt đối cho người ngồi trong xe.
-              </p>
-            </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. HỆ SINH THÁI — Một hệ sinh thái cho ngành phục hồi nội thất ô tô */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-4">
+              Một hệ sinh thái cho ngành phục hồi nội thất ô tô
+            </h2>
+            <p className="text-revox-neutral-dark text-base sm:text-lg max-w-2xl mx-auto mb-12">
+              REVOX phát triển nhiều nhóm giải pháp để đáp ứng các nhu cầu khác nhau của đối tác.
+            </p>
+          </Reveal>
+
+          <StaggerContainer staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+            {ecosystemItems.map((item) => (
+              <Link
+                key={item.title}
+                to={item.link}
+                className="group bg-[#F5F5F5] rounded-2xl overflow-hidden border border-revox-neutral-border hover:border-revox-red hover:-translate-y-1.5 hover:shadow-card-hover transition-all duration-300 flex flex-col"
+              >
+                <div className="h-44 overflow-hidden bg-revox-dark">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col">
+                  <h3 className="font-bold text-revox-dark text-base mb-2 group-hover:text-revox-red transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-revox-neutral-dark text-sm leading-relaxed flex-1">
+                    {item.desc}
+                  </p>
+                </div>
+              </Link>
+            ))}
           </StaggerContainer>
         </div>
       </section>
 
-      {/* 4. Một hệ sinh thái cho ngành phục hồi nội thất ô tô */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="HỆ SINH THÁI TOÀN DIỆN"
-            title="Một hệ sinh thái cho ngành"
-            highlight="phục hồi nội thất ô tô"
-            description="REVOX phát triển nhiều nhóm giải pháp để đáp ứng các nhu cầu khác nhau của đối tác."
-            align="center"
-          />
+      {/* 5. HỆ THỐNG SẢN PHẨM CHUYÊN DỤNG */}
+      <section className="py-16 sm:py-20 bg-[#F5F5F5] border-t border-b border-revox-neutral-border/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <Reveal variant="fade-right">
+              <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-5">
+                Hệ thống sản phẩm chuyên dụng
+              </h2>
+              <p className="text-revox-neutral-dark text-base sm:text-lg leading-relaxed mb-6">
+                Danh mục sản phẩm REVOX được phát triển xoay quanh các công đoạn xử lý, phục hồi và bảo vệ bề mặt nội thất ô tô.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                {productTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="bg-white rounded-xl px-4 py-2.5 text-sm font-semibold text-revox-dark border border-revox-neutral-border/80 shadow-sm"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <Link
+                to="/san-pham"
+                className="inline-flex items-center gap-2 px-6 py-3.5 mt-7 rounded-xl bg-revox-red hover:bg-revox-dark text-white font-bold text-sm transition-all duration-300 shadow-red-glow hover:-translate-y-0.5"
+              >
+                <span>Xem toàn bộ sản phẩm</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Reveal>
 
-          <StaggerContainer staggerDelay={120} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {ecosystemItems.map((item) => {
-              const Icon = item.icon;
+            <Reveal variant="fade-left" delay={120}>
+              <div className="rounded-3xl overflow-hidden shadow-xl border border-revox-neutral-border aspect-[16/10] bg-revox-dark group">
+                <img
+                  src="/images/solutions/supplies-distribution.jpg"
+                  alt="Hệ thống sản phẩm sơn nhựa và sơn da chuyên dụng REVOX"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                />
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. REVOX DÀNH CHO AI? (6-column compact icon cards) */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-12">
+              REVOX dành cho ai?
+            </h2>
+          </Reveal>
+
+          <StaggerContainer staggerDelay={70} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {targetAudiences.map((aud) => {
+              const Icon = aud.icon;
               return (
                 <div
-                  key={item.title}
-                  className="bg-white rounded-3xl border border-revox-neutral-border shadow-card overflow-hidden flex flex-col group hover:-translate-y-1.5 transition-all"
+                  key={aud.label}
+                  className="bg-[#F5F5F5] rounded-2xl p-5 border border-revox-neutral-border hover:border-revox-red hover:-translate-y-1 hover:shadow-card transition-all duration-300 flex flex-col items-center justify-center"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-revox-dark">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 right-3 w-9 h-9 rounded-xl bg-white/90 backdrop-blur-md text-revox-red flex items-center justify-center">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                  </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="font-bold text-base text-revox-dark mb-2 group-hover:text-revox-red transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-revox-neutral-dark leading-relaxed flex-1 mb-4">
-                      {item.desc}
-                    </p>
-                    <Link
-                      to={item.link}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-revox-red group-hover:text-revox-dark transition-colors"
-                    >
-                      <span>Xem chi tiết</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
+                  <Icon className="w-8 h-8 text-revox-red mb-3" />
+                  <p className="font-bold text-revox-dark text-sm">{aud.label}</p>
                 </div>
               );
             })}
@@ -350,192 +415,154 @@ export const AboutPage = () => {
         </div>
       </section>
 
-      {/* 5. REVOX dành cho ai? */}
-      <section className="py-20 bg-revox-light/50 border-t border-b border-revox-neutral-border/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="ĐỐI TƯỢNG HƯỚNG TỚI"
-            title="REVOX"
-            highlight="dành cho ai?"
-            description="Giải pháp được thiết kế riêng biệt để hỗ trợ tối đa từng nhóm người dùng trong ngành nội thất ô tô."
-            align="center"
-          />
+      {/* 7. TRIẾT LÝ — Protection • Restoration • Performance (Dark banner) */}
+      <section className="relative py-20 sm:py-24 lg:py-28 overflow-hidden bg-[#09090B]">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/images/solutions/garage-service.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-[#09090B]/88" />
+        <DarkParticleNetwork density="normal" maxDistance={145} opacity={0.9} />
 
-          <StaggerContainer staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {targetAudiences.map((aud, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-3xl border border-revox-neutral-border shadow-card hover:-translate-y-1 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-revox-red-light text-revox-red flex items-center justify-center font-bold text-sm mb-4">
-                  0{idx + 1}
-                </div>
-                <h4 className="font-bold text-base text-revox-dark mb-2">{aud.title}</h4>
-                <p className="text-xs text-revox-neutral-dark leading-relaxed">{aud.desc}</p>
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
+          <Reveal variant="fade-up">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-12">
+              Protection • Restoration • Performance
+            </h2>
+          </Reveal>
+
+          <StaggerContainer staggerDelay={120} className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            {philosophyItems.map((item) => (
+              <div key={item.title} className="px-2">
+                <p className="text-5xl font-black text-revox-red mb-3 font-heading">
+                  {item.letter}
+                </p>
+                <p className="text-xl font-bold mb-2 text-white">{item.title}</p>
+                <p className="text-white/70 text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </StaggerContainer>
         </div>
       </section>
 
-      {/* 6. Protection • Restoration • Performance (Ba Trụ Cột) */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="TRIẾT LÝ CỐT LÕI"
-            title="Protection • Restoration •"
-            highlight="Performance"
-            description="Ba tiêu chuẩn vàng xuyên suốt quá trình phát triển sản phẩm và ứng dụng kỹ thuật của REVOX."
-            align="center"
-          />
+      {/* 8. CAM KẾT CỦA REVOX (4 compact icon cards) */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-12">
+              Cam kết của REVOX
+            </h2>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {companyInfo.corePillars.map((pillar) => (
-              <div
-                key={pillar.title}
-                className="p-8 rounded-3xl bg-white border border-revox-neutral-border shadow-card hover:border-revox-red/40 transition-all"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-revox-red text-white flex items-center justify-center font-black text-sm mb-6">
-                  {pillar.title.charAt(0)}
+          <StaggerContainer staggerDelay={90} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {commitments.map((com) => {
+              const Icon = com.icon;
+              return (
+                <div
+                  key={com.label}
+                  className="bg-[#F5F5F5] rounded-2xl p-6 border border-revox-neutral-border hover:border-revox-red hover:-translate-y-1 hover:shadow-card transition-all duration-300 flex flex-col items-center justify-center"
+                >
+                  <Icon className="w-8 h-8 text-revox-red mb-3" />
+                  <p className="font-bold text-revox-dark text-sm sm:text-base">{com.label}</p>
                 </div>
-                <h3 className="text-xl font-bold text-revox-dark mb-1">{pillar.title}</h3>
-                <h4 className="text-xs font-bold text-revox-red uppercase tracking-wider mb-3">{pillar.subtitle}</h4>
-                <p className="text-xs sm:text-sm text-revox-neutral-dark leading-relaxed">{pillar.desc}</p>
-              </div>
-            ))}
-          </div>
+              );
+            })}
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* 7. Cam kết của REVOX (Nền đen) */}
-      <section className="py-20 bg-revox-dark text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
-          <SectionHeading
-            dark
-            badge="CAM KẾT CỦA REVOX"
-            title="Nguyên Tắc Làm Việc &"
-            highlight="Cam Kết Bền Vững"
-            description="Sự tin cậy và hiệu quả kinh doanh của đối tác là thước đo thành công của chúng tôi."
-            align="center"
-          />
-
-          <StaggerContainer staggerDelay={120} className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            {companyInfo.commitments.map((com, idx) => (
-              <div key={idx} className="bg-revox-dark-surface p-8 rounded-3xl border border-white/10 space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-revox-red flex items-center justify-center font-bold text-sm text-white">
-                  0{idx + 1}
-                </div>
-                <h3 className="text-lg font-bold text-white">{com.title}</h3>
-                <p className="text-xs text-revox-neutral leading-relaxed">{com.desc}</p>
-              </div>
-            ))}
-          </StaggerContainer>
-
-          {/* Real Gallery from Workshop */}
-          <div className="pt-8">
-            <h3 className="text-center text-xl font-bold text-white mb-6">
+      {/* 9. HÌNH ẢNH THỰC TẾ — REVOX trong thực tế (3x2 Square Grid) */}
+      <section className="py-16 sm:py-20 bg-[#F5F5F5] border-t border-b border-revox-neutral-border/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-12">
               REVOX trong thực tế
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {galleryImages.map((img, i) => (
-                <div key={i} className="aspect-square rounded-2xl overflow-hidden border border-white/10 group">
-                  <img
-                    src={img}
-                    alt={`Thực tế tại xưởng REVOX ${i + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+            </h2>
+          </Reveal>
 
-          {/* Bottom CTA */}
-          <div className="mt-14 text-center">
-            <button
-              type="button"
-              onClick={onOpenConsultation}
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-sm text-white bg-revox-red hover:bg-revox-red-hover transition-all duration-300 shadow-red-glow hover:shadow-2xl"
-            >
-              <PhoneCall className="w-4 h-4" />
-              <span>Cùng REVOX nâng tầm chất lượng phục hồi nội thất ô tô</span>
-            </button>
-          </div>
-
+          <StaggerContainer staggerDelay={70} className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {galleryImages.map((img, i) => (
+              <div
+                key={i}
+                className="rounded-2xl overflow-hidden border border-revox-neutral-border bg-white group shadow-sm hover:shadow-xl transition-all duration-300"
+              >
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* 8. Chuyên đề & Định hướng thực tế từ Fanpage */}
-      <section className="py-20 bg-revox-light/50 border-b border-revox-neutral-border/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="KIẾN THỨC THỰC CHIẾN"
-            title="Định Hướng Thương Hiệu &"
-            highlight="Chuyên Đề Kỹ Thuật REVOX"
-            description="Các chuyên đề kỹ thuật, quy trình thực tế và chính sách hợp tác được trích xuất trực tiếp từ các bài viết chuyên sâu của REVOX."
-            align="center"
-          />
+      {/* 10. QUY TRÌNH — Từ sản phẩm đến kết quả hoàn thiện */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-12">
+              Từ sản phẩm đến kết quả hoàn thiện
+            </h2>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {fanpageArticles.map((art, idx) => (
-              <div 
-                key={idx}
-                className="bg-white rounded-3xl border border-revox-neutral-border shadow-card overflow-hidden flex flex-col group hover:-translate-y-1.5 transition-all duration-300"
+          <StaggerContainer staggerDelay={90} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {processSteps.map((step) => (
+              <div
+                key={step.num}
+                className="group bg-white rounded-3xl p-4 border border-revox-neutral-border shadow-card hover:shadow-card-hover hover:border-revox-red/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-revox-dark">
+                <div className="relative aspect-[16/11] w-full rounded-2xl overflow-hidden mb-4 bg-revox-dark">
                   <img
-                    src={art.image}
-                    alt={art.title}
+                    src={step.image}
+                    alt={step.label}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
-                  <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-white border border-white/10 uppercase tracking-wider">
-                    {art.tag}
+                  <div className="absolute top-3 left-3 w-9 h-9 bg-revox-red rounded-xl flex items-center justify-center text-white font-black text-sm shadow-red-glow">
+                    {step.num}
                   </div>
                 </div>
-                <div className="p-6 flex flex-col flex-1">
-                  <h3 className="font-bold text-base text-revox-dark mb-2.5 group-hover:text-revox-red transition-colors line-clamp-2">
-                    {art.title}
-                  </h3>
-                  <p className="text-xs text-revox-neutral-dark leading-relaxed flex-1 mb-4 line-clamp-3">
-                    {art.desc}
-                  </p>
-                  <Link
-                    to="/kien-thuc"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-revox-red group-hover:text-revox-dark transition-colors mt-auto"
-                  >
-                    <span>Xem nội dung bài viết</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                <p className="font-bold text-revox-dark text-sm sm:text-base group-hover:text-revox-red transition-colors pb-1">
+                  {step.label}
+                </p>
               </div>
             ))}
-          </div>
+          </StaggerContainer>
+
+          <Reveal variant="fade-up" delay={150}>
+            <Link
+              to="/giai-phap"
+              className="inline-flex items-center gap-2 px-7 py-3.5 mt-10 rounded-xl bg-revox-red hover:bg-revox-dark text-white font-bold text-sm transition-all duration-300 shadow-red-glow hover:-translate-y-0.5"
+            >
+              <span>Xem quy trình chi tiết</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </Reveal>
         </div>
       </section>
 
-      {/* 9. Câu hỏi thường gặp */}
-      <section className="py-20 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="HỎI ĐÁP"
-            title="Câu hỏi"
-            highlight="thường gặp"
-            align="center"
-          />
+      {/* 11. CÂU HỎI THƯỜNG GẶP (8 concise FAQs) */}
+      <section className="py-16 sm:py-20 bg-[#F5F5F5] border-t border-revox-neutral-border/60">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal variant="fade-up">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight text-center mb-12">
+              Câu hỏi thường gặp
+            </h2>
+          </Reveal>
 
-          <div className="space-y-4">
-            {faqData.map((faq, index) => (
+          <div className="space-y-3">
+            {aboutFaqs.map((faq, index) => (
               <details
                 key={index}
-                className="group bg-revox-light p-6 rounded-2xl border border-revox-neutral-border [&_summary::-webkit-details-marker]:hidden"
+                className="group bg-white rounded-2xl p-5 border border-revox-neutral-border shadow-sm [&_summary::-webkit-details-marker]:hidden"
               >
-                <summary className="flex items-center justify-between cursor-pointer font-bold text-revox-dark text-base group-open:text-revox-red transition-colors">
+                <summary className="flex items-center justify-between gap-4 font-bold text-revox-dark text-sm sm:text-base cursor-pointer group-open:text-revox-red transition-colors">
                   <span>{faq.question}</span>
-                  <span className="ml-4 w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">
-                    ↓
-                  </span>
+                  <ChevronDown className="w-4 h-4 shrink-0 text-revox-neutral-dark group-open:rotate-180 group-open:text-revox-red transition-transform" />
                 </summary>
-                <p className="mt-4 text-xs sm:text-sm text-revox-neutral-dark leading-relaxed border-t border-revox-neutral-border/60 pt-4">
+                <p className="text-revox-neutral-dark text-sm mt-3 pt-3 border-t border-revox-neutral-border/60 leading-relaxed">
                   {faq.answer}
                 </p>
               </details>
@@ -543,7 +570,6 @@ export const AboutPage = () => {
           </div>
         </div>
       </section>
-
     </div>
   );
 };

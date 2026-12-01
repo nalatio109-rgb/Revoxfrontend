@@ -61,7 +61,7 @@ export const solutionsData = [
     subtitle: "Hợp tác thi công gia công sơn nội thất chuyên nghiệp",
     tagline: "Giải pháp mở rộng dịch vụ nội thất cho garage và xưởng đồng sơn",
     shortDesc: "Những điều garage cần chuẩn bị khi bổ sung dịch vụ phục hồi và sơn nội thất ô tô: từ thiết bị, vật tư đến chuyển giao quy trình.",
-    image: "/images/about/about-02.jpg",
+    image: "/images/solutions/garage-service.jpg",
     benefits: [
       "Gia tăng doanh thu đáng kể trên mỗi lượt xe vào xưởng",
       "Tận dụng ngay hệ thống máy nén khí, buồng sơn và kỹ thuật viên sẵn có",
@@ -78,7 +78,7 @@ export const solutionsData = [
     subtitle: "Cung cấp đầy đủ sơn da, sơn nhựa, phụ gia và vật tư phục hồi",
     tagline: "Nguồn vật tư chuẩn kỹ thuật, danh mục 47+ mã sản phẩm đồng bộ",
     shortDesc: "Cách xác định nhóm sản phẩm, bề mặt thi công và tài liệu cần kiểm tra trước khi chọn vật tư chuẩn xác cho xưởng.",
-    image: "/images/about/solution-02.jpg",
+    image: "/images/solutions/supplies-distribution.jpg",
     benefits: [
       "Cung ứng đầy đủ từ hóa chất làm sạch, bả vá nứt đến sơn màu và lớp phủ mờ hoàn thiện",
       "Chất lượng ổn định theo từng lô hàng, đi kèm chứng nhận và tài liệu kỹ thuật SDS",
@@ -95,7 +95,7 @@ export const solutionsData = [
     subtitle: "Chương trình đào tạo nghề sơn & phục hồi nội thất ô tô chuyên sâu",
     tagline: "Học thực chiến trực tiếp tại xưởng với đầy đủ dòng xe và ca bệnh thực tế",
     shortDesc: "Các mục tiêu nên làm rõ trước khi tham gia chương trình học và thực hành sơn nội thất ô tô 3 tháng tại REVOX.",
-    image: "/images/about/solution-03.jpg",
+    image: "/images/training/hero.jpg",
     benefits: [
       "Lộ trình 3 tháng cầm tay chỉ việc: Lý thuyết vật liệu -> Thực hành panel -> Làm trên xe thật",
       "Thành thạo kỹ thuật xử lý mọi chất liệu: Da nappa, da công nghiệp, nhựa PP, POM, PA6, nỉ",
@@ -112,7 +112,7 @@ export const solutionsData = [
     subtitle: "Thay đổi toàn bộ diện mạo khoang lái theo phong cách cá nhân",
     tagline: "Tái tạo màu sắc taplo, tapi cửa, console, trần nỉ và ghế da liền mạch",
     shortDesc: "Xác định phạm vi, màu tham chiếu và tiêu chí bàn giao trước khi bắt đầu dự án đổi màu nội thất ô tô chuyên nghiệp.",
-    image: "/images/about/solution-04.jpg",
+    image: "/images/color-change/hero.jpg",
     benefits: [
       "Đổi màu toàn diện: táp-lô, táp-pi cửa, yên ngựa, vô lăng, ghế và cột trần",
       "Bảng màu đa dạng: Maybach Beige, Saddle Brown, Bordeaux Red, Sport Black...",
@@ -121,6 +121,23 @@ export const solutionsData = [
     ],
     recommendedProducts: ["revox-vpl", "revox-dl-1", "revox-lpp", "revox-1208d-2"],
     articleLink: "/kien-thuc/doi-mau-noi-that-o-to-can-chuan-bi-gi"
+  },
+  {
+    id: "phuc-hoi-nhua",
+    number: "06",
+    title: "Phục hồi & sơn nhựa nội thất ô tô",
+    subtitle: "Xử lý nhựa bạc màu, trầy xước và chảy dính cao su non chuẩn OEM",
+    tagline: "Bám dính tuyệt đối trên nhựa kỹ thuật PP, ABS, POM, PA6 không bong tróc",
+    shortDesc: "Tái tạo các chi tiết nhựa taplo, tapi cửa, ốp cột, bệ console bị trầy xước, bạc màu hoặc chảy dính về trạng thái đen mờ nguyên bản.",
+    image: "/images/about/gallery-02.jpg",
+    benefits: [
+      "Đặc trị dứt điểm nhựa bạc màu, trầy xước và chảy dính cao su non lâu năm",
+      "Hệ sơn nhựa VPL kết hợp lót LPP/LPOM bám chặt trên mọi mã nhựa PP, ABS, POM, PA6",
+      "Hoàn thiện bề mặt mịn đều, giữ trọn vân hạt nhựa và độ mờ satin chuẩn hãng",
+      "Tiết kiệm tới 70% chi phí so với tìm mua phụ tùng nhựa mới chính hãng"
+    ],
+    recommendedProducts: ["revox-vpl", "revox-lpp", "revox-lpom", "revox-fvn"],
+    articleLink: "/kien-thuc/chon-son-va-vat-tu-noi-that-o-to"
   }
 ];
 

@@ -1,7 +1,7 @@
 export const faqData = [
   {
     question: "REVOX cung cấp những giải pháp gì?",
-    answer: "REVOX phát triển hệ sinh thái toàn diện gồm 5 giải pháp chính: Dịch vụ sơn nội thất cho Garage & Đối tác, Phân phối sơn và vật tư chuyên dụng, Đào tạo kỹ thuật thực hành 3 tháng, Dịch vụ đổi màu nội thất ô tô và Phục hồi da ghế nguyên bản."
+    answer: "REVOX phát triển hệ sinh thái toàn diện gồm 6 giải pháp chính: Phục hồi da nội thất ô tô, Dịch vụ sơn nội thất cho Garage & Đối tác, Phân phối sơn và vật tư chuyên dụng, Đào tạo kỹ thuật thực hành 3 tháng, Đổi màu nội thất ô tô và Phục hồi & sơn nhựa nội thất ô tô."
   },
   {
     question: "Tôi là gara mới, nên chọn giải pháp nào?",

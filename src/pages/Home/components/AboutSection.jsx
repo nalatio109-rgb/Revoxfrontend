@@ -1,100 +1,159 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ShieldCheck, Cpu, Beaker, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Layers, Sparkles } from 'lucide-react';
 import { Badge } from '../../../components/common/Badge';
-import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
-import { companyInfo } from '../../../data/companyInfo';
+import { Reveal } from '../../../components/common/Reveal';
 
 export const AboutSection = () => {
   const solutionTabs = [
     {
-      id: 'process',
-      label: 'Quy trình 4 bước',
-      badge: 'Quy Trình Thi Công Chuẩn',
-      title: 'Quy trình phục hồi & sơn nhựa 4 bước khép kín',
-      image: '/images/fanpage/quy_trinh_4_buoc_15.jpg'
+      id: 'solution',
+      label: 'Giải pháp REVOX',
+      badge: 'ABOUT REVOX',
+      headingLine1: 'Không chỉ là sơn.',
+      headingLine2: 'Đó là một giải pháp phục hồi.',
+      description:
+        'REVOX phát triển hệ sinh thái giải pháp đồng bộ: từ vật tư sơn nhựa & sơn da chuẩn OEM đến quy trình phục hồi và đổi màu nội thất chuyên sâu cho garage và detailing studio.',
+      image: '/images/about/revox-solution-hero.jpg',
+      alt: 'Kỹ thuật viên REVOX thi công phục hồi chi tiết nội thất ô tô chuẩn OEM cùng hệ vật tư và bảng màu đồng bộ tại studio',
+      highlights: [
+        {
+          icon: Sparkles,
+          title: 'Phục hồi chuẩn nguyên bản OEM',
+          desc: 'Tái tạo bề mặt da & nhựa đúng kỹ thuật, giữ trọn cấu trúc vân hạt và độ mờ satin tự nhiên như xe xuất xưởng.'
+        },
+        {
+          icon: ShieldCheck,
+          title: 'Bảo vệ bề mặt & bám dính vượt trội',
+          desc: 'Lớp phủ chuyên dụng chống tia UV, kháng mài mòn, bám chắc trên taplo, tapi cửa, console và ốp cột.'
+        },
+        {
+          icon: Layers,
+          title: 'Hệ sinh thái đồng bộ cho Garage & Studio',
+          desc: 'Trọn bộ từ dung dịch xử lý nền, sơn lót tăng bám, sơn màu chuẩn OEM đến chuyển giao quy trình thi công thực chiến.'
+        }
+      ]
     },
     {
-      id: 'products',
-      label: 'Vật tư sơn OEM',
-      badge: 'Vật Tư Chuyên Dụng',
-      title: 'Hệ thống vật tư sơn phục hồi & đổi màu REVOX',
-      image: '/images/fanpage/giai_phap_16.jpg'
+      id: 'partner',
+      label: 'Chuyển giao Garage',
+      badge: 'ĐỒNG HÀNH CÙNG GARAGE',
+      headingLine1: 'Chuyển giao kỹ thuật thực chiến.',
+      headingLine2: 'Đồng hành cùng xưởng dịch vụ.',
+      description:
+        'Không chỉ cung ứng vật tư, đội ngũ kỹ thuật REVOX trực tiếp tư vấn chọn mã sơn, hướng dẫn quy trình chuẩn SOP và đồng hành xử lý các ca phục hồi thực tế tại xưởng.',
+      image: '/images/fanpage/hop_tac_1.jpg',
+      alt: 'Đội ngũ REVOX tư vấn giải pháp và chuyển giao kỹ thuật cho đối tác Auto Garage',
+      highlights: [
+        {
+          icon: Layers,
+          title: 'Tư vấn đồng bộ theo mô hình xưởng',
+          desc: 'Đề xuất đúng danh mục vật tư sơn nhựa, sơn da và dung dịch phụ trợ phù hợp từng quy mô garage & detailing studio.'
+        },
+        {
+          icon: ShieldCheck,
+          title: 'Chuyển giao quy trình & đào tạo bài bản',
+          desc: 'Hướng dẫn nhận diện vật liệu, chọn sơn lót tăng bám LPP/LPOM, pha màu và kỹ thuật phun chuẩn bề mặt.'
+        },
+        {
+          icon: CheckCircle2,
+          title: 'Hỗ trợ kỹ thuật liên tục toàn quốc',
+          desc: 'Đồng hành xử lý kỹ thuật qua hotline, Zalo và tài liệu chuyên sâu cho đa dạng dòng xe từ phổ thông đến xe sang.'
+        }
+      ]
     },
     {
       id: 'before_after',
       label: 'Trước & Sau thực tế',
-      badge: 'Thực Tế Trước & Sau',
-      title: 'Phục hồi toàn diện khoang lái xe sang (BMW)',
-      image: '/images/real/IMG_2149.WEBP'
+      badge: 'HIỆU QUẢ PHỤC HỒI',
+      headingLine1: 'Nhựa nội thất bạc màu?',
+      headingLine2: 'Phục hồi sắc nét như mới.',
+      description:
+        'Thay vì tốn kém thời gian và chi phí tìm kiếm phụ tùng thay thế hiếm có, giải pháp sơn phục hồi REVOX tái tạo các chi tiết nhựa cũ bạc màu về trạng thái nguyên bản.',
+      image: '/images/fanpage/nhua_bac_mau_22.jpg',
+      alt: 'So sánh trước và sau phục hồi nhựa nội thất ô tô bạc màu bằng sơn REVOX',
+      highlights: [
+        {
+          icon: CheckCircle2,
+          title: 'Tối ưu chi phí thay mới phụ tùng',
+          desc: 'Giải pháp kinh tế cho các dòng xe khó tìm linh kiện nội thất hoặc phụ tùng hãng có giá thành cao.'
+        },
+        {
+          icon: Sparkles,
+          title: 'Khôi phục sắc đen mờ chuẩn OEM',
+          desc: 'Tái tạo bề mặt nhựa bạc màu thành tông màu sâu, mịn đều, không bóng loáng giả tạo.'
+        },
+        {
+          icon: Layers,
+          title: 'Đồng bộ trọn bộ chi tiết nội thất',
+          desc: 'Áp dụng hiệu quả cho ốp cột, ốp cửa, hộc chứa đồ, yên ngựa và các cụm nhựa trong khoang xe.'
+        }
+      ]
     },
     {
       id: 'luxury',
-      label: 'Khoang lái xe sang',
-      badge: 'Độ Mờ Satin OEM',
-      title: 'Khoang nội thất xe sang hoàn thiện với sơn REVOX',
-      image: '/images/fanpage/bang_mau_6.jpg'
+      label: 'Bảng màu xe sang',
+      badge: 'BẢNG MÀU & HOÀN THIỆN',
+      headingLine1: 'Nâng tầm khoang lái.',
+      headingLine2: 'Hoàn thiện chuẩn nội thất xe sang.',
+      description:
+        'Bảng màu REVOX đa dạng từ Đen nguyên bản đến Be, Nâu da bò, Đỏ rượu vang — đáp ứng trọn vẹn nhu cầu phục hồi zin lẫn cá nhân hóa đổi màu nội thất cao cấp.',
+      image: '/images/fanpage/bang_mau_6.jpg',
+      alt: 'Khoang nội thất xe sang hoàn thiện màu Be với sơn REVOX',
+      highlights: [
+        {
+          icon: ShieldCheck,
+          title: 'Lớp phủ bền bỉ & chống tia UV',
+          desc: 'Bảo vệ bề mặt lâu dài trước nắng nóng, giữ màu sắc ổn định và hạn chế lão hóa nội thất.'
+        },
+        {
+          icon: Sparkles,
+          title: 'Bám dính chắc chắn, giữ trọn vân hạt',
+          desc: 'Liên kết chặt chẽ trên da và nhựa nội thất mà không làm bít vân hay gây cảm giác chai cứng.'
+        },
+        {
+          icon: CheckCircle2,
+          title: 'Bảng màu đa dạng, dễ dàng thi công',
+          desc: 'Dễ dàng đồng bộ màu sắc cho taplo, vô lăng, ghế da, tapi cửa và bệ tỳ tay trung tâm.'
+        }
+      ]
     }
   ];
 
   const [activeTab, setActiveTab] = useState(0);
+  const currentTab = solutionTabs[activeTab];
 
   return (
     <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
-          {/* Left Column (50% / 6 cols): Imagery Composition */}
+          {/* Left Column: Clean Full-Frame Visual + 4 Tabs */}
           <div className="lg:col-span-6 relative">
             <Reveal variant="fade-right" duration={800}>
-              <div>
-                {/* Main Large Image - Restoration Solution */}
-                <div className="rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border aspect-[4/3] bg-revox-dark relative group">
+              <div className="max-w-[540px] mx-auto">
+                {/* Main Square Image - No cropped poster text, no colliding overlay badges */}
+                <div className="rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border aspect-square bg-revox-dark relative group">
                   <img
-                    key={solutionTabs[activeTab].image}
-                    src={solutionTabs[activeTab].image}
-                    alt={solutionTabs[activeTab].title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    key={currentTab.image}
+                    src={currentTab.image}
+                    alt={currentTab.alt}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = '/images/fanpage/quy_trinh_4_buoc_15.jpg';
+                      e.target.src = '/images/about/revox-solution-hero.jpg';
                     }}
                   />
-
-                  {/* Top Floating Badge */}
-                  <div className="absolute top-4 left-4 z-10 bg-revox-dark/90 backdrop-blur-md text-white py-1.5 px-3.5 rounded-full border border-white/20 shadow-lg flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-xs font-bold tracking-wide">
-                      {solutionTabs[activeTab].badge}
-                    </span>
-                  </div>
-
-                  {/* Bottom Info Bar */}
-                  <div className="absolute bottom-4 left-4 right-4 z-10 bg-revox-dark/90 backdrop-blur-md text-white p-3.5 rounded-2xl border border-white/10 shadow-xl">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-revox-red block">
-                          GIẢI PHÁP PHỤC HỒI NỘI THẤT REVOX
-                        </span>
-                        <h4 className="text-sm font-bold text-white truncate">
-                          {solutionTabs[activeTab].title}
-                        </h4>
-                      </div>
-                      <span className="text-[11px] text-revox-neutral shrink-0 hidden sm:inline-block">
-                        {activeTab + 1}/{solutionTabs.length}
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* 4 Quick-Switch Tab Buttons */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5">
                   {solutionTabs.map((tab, idx) => (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(idx)}
-                      className={`text-left p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${
+                      className={`text-center p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer ${
                         activeTab === idx
                           ? 'bg-revox-red text-white border-revox-red shadow-md font-bold'
                           : 'bg-white hover:bg-revox-light text-revox-neutral-dark border-revox-neutral-border font-medium'
@@ -108,45 +167,49 @@ export const AboutSection = () => {
             </Reveal>
           </div>
 
-          {/* Right Column (50% / 6 cols): Content */}
+          {/* Right Column: Content Synced 100% with Active Image */}
           <div className="lg:col-span-6 space-y-5">
-            <Reveal variant="fade-left" delay={150}>
-              <Badge variant="primary" className="mb-3">
-                ABOUT REVOX
-              </Badge>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-revox-dark tracking-tight leading-tight">
-                <span className="block">Không chỉ là sơn.</span>
-                <span className="block mt-1 sm:mt-1.5">Đó là một giải pháp phục hồi.</span>
-              </h2>
-            </Reveal>
+            <div key={currentTab.id} className="space-y-5 animate-fade-in">
+              <div>
+                <Badge variant="primary" className="mb-3">
+                  {currentTab.badge}
+                </Badge>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-revox-dark tracking-tight leading-tight">
+                  <span className="block">{currentTab.headingLine1}</span>
+                  <span className="block mt-1 sm:mt-1.5">{currentTab.headingLine2}</span>
+                </h2>
+              </div>
 
-            <Reveal variant="fade-left" delay={250}>
               <p className="text-base sm:text-[17px] text-revox-neutral-dark leading-relaxed font-normal">
-                <strong>REVOX</strong> phát triển hệ sinh thái giải pháp đồng bộ: từ vật tư sơn chuẩn OEM đến quy trình chuyển giao kỹ thuật thực chiến cho garage và detailing studio.
+                {currentTab.description}
               </p>
-            </Reveal>
 
-            {/* 3 Pillars Points - Compact, Clear & Punchy */}
-            <StaggerContainer staggerDelay={100} className="space-y-3 pt-1">
-              {companyInfo.corePillars.map((p) => (
-                <div key={p.title} className="flex items-start gap-3 p-3 rounded-2xl bg-revox-light/60 border border-revox-neutral-border/50 hover:bg-white hover:shadow-card transition-all">
-                  <div className="w-8 h-8 rounded-xl bg-revox-red-light text-revox-red flex items-center justify-center shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-revox-dark">
-                      {p.subtitle}
-                    </h4>
-                    <p className="text-xs text-revox-neutral-dark mt-0.5 leading-relaxed font-normal">
-                      {p.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </StaggerContainer>
+              {/* 3 Synced Highlight Points */}
+              <div className="space-y-3 pt-1">
+                {currentTab.highlights.map((item) => {
+                  const ItemIcon = item.icon;
+                  return (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3 p-3.5 rounded-2xl bg-revox-light/60 border border-revox-neutral-border/50 hover:bg-white hover:shadow-card transition-all"
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-revox-red-light text-revox-red flex items-center justify-center shrink-0 mt-0.5">
+                        <ItemIcon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-revox-dark">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-revox-neutral-dark mt-0.5 leading-relaxed font-normal">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
-            {/* CTA button */}
-            <Reveal variant="fade-up" delay={450}>
+              {/* CTA button */}
               <div className="pt-2">
                 <Link
                   to="/gioi-thieu"
@@ -156,8 +219,7 @@ export const AboutSection = () => {
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
                 </Link>
               </div>
-            </Reveal>
-
+            </div>
           </div>
 
         </div>

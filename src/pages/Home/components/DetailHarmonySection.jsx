@@ -63,12 +63,12 @@ export const DetailHarmonySection = () => {
             <Reveal variant="fade-left" duration={700}>
               <figure className="relative rounded-3xl overflow-hidden shadow-2xl border border-revox-neutral-border group bg-white">
                 <img
-                  src="/images/home/finish2-640.webp"
-                  alt="Cận cảnh vân bề mặt và đường chỉ trên tapi cửa màu kem"
+                  src="/images/home/detail-harmony-door.jpg"
+                  alt="Cận cảnh vân da, vân nhựa và đường chỉ khâu trên tapi cửa hoàn thiện độ mờ Satin OEM"
                   className="w-full h-[400px] sm:h-[480px] object-cover transition-transform duration-700 group-hover:scale-105"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = '/images/gia-cong/before-after-03.jpg';
+                    e.target.src = '/images/home/finish2-640.webp';
                   }}
                 />
                 

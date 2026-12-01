@@ -6,6 +6,7 @@ import { SectionHeading } from '../../components/common/SectionHeading';
 import { solutionsData, cooperationSteps, applicationProcessSteps } from '../../data/solutionsData';
 import { faqData } from '../../data/faqData';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { 
   Wrench, 
   Sparkles, 
@@ -14,7 +15,8 @@ import {
   PhoneCall, 
   Package, 
   GraduationCap, 
-  Palette 
+  Palette,
+  Layers 
 } from 'lucide-react';
 import { companyInfo } from '../../data/companyInfo';
 
@@ -26,34 +28,85 @@ export const SolutionsPage = () => {
     'gia-cong-son': Wrench,
     'phan-phoi-vat-tu': Package,
     'dao-tao': GraduationCap,
-    'doi-mau': Palette
+    'doi-mau': Palette,
+    'phuc-hoi-nhua': Layers
   };
 
   return (
     <div className="animate-fade-in pb-20">
       
       {/* 1. Page Hero */}
-      <section className="bg-gradient-to-b from-revox-light/70 to-white py-12 sm:py-16 border-b border-revox-neutral-border/60">
+      <section className="bg-gradient-to-b from-revox-light/70 to-white py-10 sm:py-14 border-b border-revox-neutral-border/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb items={[{ label: 'Giải pháp' }]} />
 
-          <Reveal variant="fade-up" className="max-w-3xl">
-            <Badge variant="primary" className="mb-3">
-              GIẢI PHÁP REVOX
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-revox-dark tracking-tight leading-tight">
-              <span className="block">Giải Pháp Toàn Diện</span>
-              <span className="block text-revox-red mt-1.5 sm:mt-2.5">Cho Nội Thất Ô Tô</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
-              Từ sản phẩm, gia công, đào tạo đến phân phối vật tư – REVOX mang đến hệ sinh thái giải pháp chuyên nghiệp dành cho gara, detailing studio và kỹ thuật viên.
-            </p>
-          </Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-2">
+            {/* Left Column: Title, Copy & 6 Quick Solution Jump Pills */}
+            <Reveal variant="fade-right" className="lg:col-span-6 space-y-5">
+              <div>
+                <Badge variant="primary" className="mb-3">
+                  GIẢI PHÁP REVOX
+                </Badge>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-revox-dark tracking-tight leading-tight">
+                  <span className="block">Giải Pháp Toàn Diện</span>
+                  <span className="block text-revox-red mt-1.5 sm:mt-2.5">Cho Nội Thất Ô Tô</span>
+                </h1>
+                <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
+                  Từ sản phẩm, gia công, đào tạo đến phân phối vật tư – REVOX mang đến hệ sinh thái giải pháp chuyên nghiệp dành cho gara, detailing studio và kỹ thuật viên.
+                </p>
+              </div>
+
+              {/* 6 Quick Jump Pills to Solutions */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {solutionsData.map((sol) => (
+                  <a
+                    key={sol.id}
+                    href={`#${sol.id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-revox-neutral-border hover:border-revox-red hover:text-revox-red shadow-sm text-xs font-semibold text-revox-dark transition-colors"
+                  >
+                    <span className="text-revox-red font-black">{sol.number}</span>
+                    <span>{sol.title}</span>
+                  </a>
+                ))}
+              </div>
+            </Reveal>
+
+            {/* Right Column: Visual Showcase of REVOX Studio & Garage Ecosystem */}
+            <Reveal variant="fade-left" delay={120} className="lg:col-span-6">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border border-revox-neutral-border bg-revox-dark aspect-[16/10] group">
+                <img
+                  src="/images/solutions/garage-service.jpg"
+                  alt="Hệ sinh thái giải pháp phục hồi và sơn nội thất ô tô REVOX cho Garage & Studio"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+                  <div className="bg-black/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-white">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-red-400">
+                      Hệ sinh thái đồng bộ
+                    </span>
+                    <span className="block text-xs sm:text-sm font-bold">
+                      {solutionsData.length} nhóm giải pháp cho Garage &amp; Studio
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenConsultation && onOpenConsultation()}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-revox-red hover:bg-revox-red-hover text-white text-xs font-bold shadow-red-glow transition-all shrink-0 cursor-pointer"
+                  >
+                    <span>Tư vấn giải pháp</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* 2. Một hệ sinh thái – Nhiều giải pháp */}
-      <section className="py-20 bg-white">
+      <section className="py-14 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             badge="HỆ SINH THÁI REVOX"
@@ -266,8 +319,10 @@ export const SolutionsPage = () => {
       </section>
 
       {/* 6. CTA cuối */}
-      <section className="py-16 bg-revox-dark text-white">
-        <Reveal variant="fade-up" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+      <section className="relative overflow-hidden py-16 bg-[#09090B] text-white">
+        <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+        <DarkParticleNetwork density="normal" maxDistance={140} opacity={0.9} />
+        <Reveal variant="fade-up" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <Badge variant="darkRed">TƯ VẤN TRỰC TIẾP</Badge>
           <h2 className="text-3xl sm:text-4xl font-extrabold max-w-2xl mx-auto leading-tight">
             Bạn đang tìm giải pháp phù hợp?

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useSearchParams, useOutletContext, Link } from 'react-router-dom';
 import { Search, Filter, Sparkles, Droplets, ShieldCheck, ArrowRight, RotateCcw } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
@@ -10,6 +10,7 @@ import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 export const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { onOpenConsultation } = useOutletContext();
+  const catalogTopRef = useRef(null);
 
   const currentCategory = searchParams.get('cat') || 'all';
   const [searchQuery, setSearchQuery] = useState('');
@@ -29,6 +30,15 @@ export const ProductsPage = () => {
       setSearchParams(searchParams);
     } else {
       setSearchParams({ cat: catId });
+    }
+
+    // If user is scrolled down into the product grid, bring them cleanly back to top of catalog
+    if (catalogTopRef.current) {
+      const rect = catalogTopRef.current.getBoundingClientRect();
+      if (rect.top < 80) {
+        const y = window.scrollY + rect.top - 90;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
     }
   };
 
@@ -63,37 +73,90 @@ export const ProductsPage = () => {
     <div className="animate-fade-in pb-20">
       
       {/* 1. Page Hero */}
-      <section className="bg-gradient-to-b from-revox-light/70 to-white py-12 sm:py-16 border-b border-revox-neutral-border/60">
+      <section className="bg-gradient-to-b from-revox-light/70 to-white py-10 sm:py-14 border-b border-revox-neutral-border/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb items={[{ label: 'Sản phẩm' }]} />
 
-          <Reveal variant="fade-up" className="max-w-3xl">
-            <Badge variant="primary" className="mb-3">
-              REVOX CATALOGUE
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-revox-dark tracking-tight leading-tight">
-              <span className="block">Sơn & vật tư</span>
-              <span className="block text-revox-red mt-1.5 sm:mt-2.5">phục hồi nội thất</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
-              Danh mục 47 sản phẩm chuyên dụng cho da, nhựa và nỉ nội thất ô tô: từ dung dịch làm sạch dịu nhẹ, keo bả vá nứt, lót tăng bám tới hệ sơn màu và lớp phủ mờ bảo vệ hoàn thiện.
-            </p>
-          </Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-2">
+            {/* Left Column: Title, Description & Quick Highlights */}
+            <Reveal variant="fade-right" className="lg:col-span-6 space-y-5">
+              <div>
+                <Badge variant="primary" className="mb-3">
+                  REVOX CATALOGUE
+                </Badge>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-revox-dark tracking-tight leading-tight">
+                  <span className="block">Sơn & vật tư</span>
+                  <span className="block text-revox-red mt-1.5 sm:mt-2.5">phục hồi nội thất</span>
+                </h1>
+                <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
+                  Danh mục 47 sản phẩm chuyên dụng cho da, nhựa và nỉ nội thất ô tô: từ dung dịch làm sạch dịu nhẹ, keo bả vá nứt, lót tăng bám tới hệ sơn màu và lớp phủ mờ bảo vệ hoàn thiện.
+                </p>
+              </div>
+
+              {/* Compact Key Highlights */}
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-revox-neutral-border shadow-sm text-xs font-semibold text-revox-dark">
+                  <Sparkles className="w-4 h-4 text-revox-red" />
+                  <span>47+ mã chuẩn OEM</span>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-revox-neutral-border shadow-sm text-xs font-semibold text-revox-dark">
+                  <Droplets className="w-4 h-4 text-revox-red" />
+                  <span>Hệ gốc nước an toàn</span>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-revox-neutral-border shadow-sm text-xs font-semibold text-revox-dark">
+                  <ShieldCheck className="w-4 h-4 text-revox-red" />
+                  <span>Đầy đủ tài liệu SDS</span>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Right Column: Visual Showcase of REVOX Product Ecosystem */}
+            <Reveal variant="fade-left" delay={120} className="lg:col-span-6">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border border-revox-neutral-border bg-revox-dark aspect-[16/10] group">
+                <img
+                  src="/images/solutions/supplies-distribution.jpg"
+                  alt="Hệ sinh thái sơn da, sơn nhựa và vật tư phục hồi nội thất ô tô REVOX"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
+
+                {/* Bottom Quick Info Strip */}
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+                  <div className="bg-black/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-white">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-red-400">
+                      Hệ vật tư đồng bộ
+                    </span>
+                    <span className="block text-xs sm:text-sm font-bold">
+                      Sơn nhựa VPL · Sơn da DL-1 · Lót LPP/LPOM
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenConsultation && onOpenConsultation()}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-revox-red hover:bg-revox-red-hover text-white text-xs font-bold shadow-red-glow transition-all shrink-0 cursor-pointer"
+                  >
+                    <span>Tư vấn chọn mã</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Main Catalog Section */}
-      <section className="py-12 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* 2. Category Nav Tabs */}
-          <Reveal variant="fade-up" delay={100}>
-            <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar border-b border-revox-neutral-border">
+      <section ref={catalogTopRef} className="pb-12 bg-white">
+        {/* 2. Sticky Category Nav Tabs */}
+        <div className="sticky top-[68px] sm:top-[82px] z-30 bg-white/95 backdrop-blur-md border-b border-revox-neutral-border/80 shadow-[0_6px_20px_-10px_rgba(15,23,42,0.12)]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
               {productCategories.map((cat) => (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => handleCategoryChange(cat.id)}
-                  className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 border ${
+                  className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 border cursor-pointer shrink-0 ${
                     currentCategory === cat.id
                       ? 'bg-revox-red text-white border-revox-red shadow-red-glow'
                       : 'bg-revox-light text-revox-dark border-revox-neutral-border hover:bg-revox-neutral-border/60'
@@ -103,8 +166,10 @@ export const ProductsPage = () => {
                 </button>
               ))}
             </div>
-          </Reveal>
+          </div>
+        </div>
 
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           {/* 3. Search & Filter Bar */}
           <Reveal variant="fade-up" delay={200}>
             <div className="bg-revox-light p-4 rounded-2xl border border-revox-neutral-border mb-10 flex flex-col md:flex-row items-center justify-between gap-4">

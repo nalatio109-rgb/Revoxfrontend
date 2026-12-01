@@ -5,6 +5,7 @@ import { Badge } from '../../components/common/Badge';
 import { BeforeAfterSlider } from '../../components/common/BeforeAfterSlider';
 import { galleryProjects, projectCategories, projectsData } from '../../data/projectsData';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { ArrowRight, Eye, PhoneCall, CheckCircle2, Clock, X } from 'lucide-react';
 import { companyInfo } from '../../data/companyInfo';
 
@@ -161,7 +162,10 @@ export const ProjectsPage = () => {
 
           {/* Section: Gửi ảnh bề mặt hiện tại */}
           <Reveal variant="fade-up" delay={200}>
-            <div className="mt-16 p-8 sm:p-12 rounded-3xl bg-revox-dark text-white text-center space-y-4 shadow-dark-glow">
+            <div className="relative overflow-hidden mt-16 p-8 sm:p-12 rounded-3xl bg-[#09090B] text-white text-center shadow-dark-glow border border-white/10">
+              <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+              <DarkParticleNetwork density="low" maxDistance={135} opacity={0.9} />
+              <div className="relative z-10 space-y-4">
               <span className="text-xs font-bold text-revox-red uppercase tracking-wider">
                 TƯ VẤN TRỰC TIẾP
               </span>
@@ -186,6 +190,7 @@ export const ProjectsPage = () => {
                 >
                   Nhận tư vấn phục hồi
                 </button>
+              </div>
               </div>
             </div>
           </Reveal>

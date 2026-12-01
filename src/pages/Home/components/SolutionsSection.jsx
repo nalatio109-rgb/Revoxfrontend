@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Sparkles, Wrench, Package, GraduationCap, Palette } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Sparkles, Wrench, Package, GraduationCap, Palette, Layers } from 'lucide-react';
 import { SectionHeading } from '../../../components/common/SectionHeading';
 import { solutionsData } from '../../../data/solutionsData';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../../components/common/DarkParticleNetwork';
 
 export const SolutionsSection = () => {
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const iconList = [Sparkles, Wrench, Package, GraduationCap, Palette];
+  const iconList = [Sparkles, Wrench, Package, GraduationCap, Palette, Layers];
 
   return (
     <section id="solutions" className="py-20 lg:py-28 bg-white relative">
@@ -19,11 +20,11 @@ export const SolutionsSection = () => {
           badge="GIẢI PHÁP & DỊCH VỤ"
           title="REVOX cung cấp"
           highlight="những gì?"
-          description="Năm hướng hỗ trợ dành cho chủ xe, kỹ thuật viên, garage và đối tác — từ chọn vật tư đến thi công và đào tạo."
+          description="Sáu hướng hỗ trợ toàn diện dành cho chủ xe, kỹ thuật viên, garage và đối tác — từ phục hồi da, nhựa đến phân phối vật tư và đào tạo."
           align="center"
         />
 
-        {/* 5 Solutions Grid */}
+        {/* 6 Solutions Grid */}
         <StaggerContainer
           staggerDelay={100}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12"
@@ -104,8 +105,10 @@ export const SolutionsSection = () => {
 
         {/* Bottom banner for technology transfer */}
         <Reveal variant="fade-up" delay={200}>
-          <div className="mt-8 p-6 sm:p-8 rounded-3xl bg-revox-dark text-white flex flex-col sm:flex-row items-center justify-between gap-6 border border-white/10 shadow-dark-glow">
-            <div className="space-y-1 text-center sm:text-left">
+          <div className="relative overflow-hidden mt-8 p-6 sm:p-8 rounded-3xl bg-[#09090B] text-white flex flex-col sm:flex-row items-center justify-between gap-6 border border-white/10 shadow-dark-glow">
+            <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+            <DarkParticleNetwork density="low" maxDistance={130} opacity={0.9} />
+            <div className="relative z-10 space-y-1 text-center sm:text-left">
               <h4 className="text-lg sm:text-xl font-bold">
                 Bạn cần tư vấn giải pháp phục hồi hay thi công sơn nội thất?
               </h4>
@@ -115,7 +118,7 @@ export const SolutionsSection = () => {
             </div>
             <Link
               to="/lien-he"
-              className="px-6 py-3 rounded-full text-xs font-bold text-revox-dark bg-white hover:bg-revox-red hover:text-white transition-colors shrink-0 shadow-md"
+              className="relative z-10 px-6 py-3 rounded-full text-xs font-bold text-revox-dark bg-white hover:bg-revox-red hover:text-white transition-colors shrink-0 shadow-md"
             >
               Liên hệ trao đổi
             </Link>

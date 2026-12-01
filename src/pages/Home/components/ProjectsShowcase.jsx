@@ -5,6 +5,7 @@ import { homeShowcaseProjects } from '../../../data/projectsData';
 import { BeforeAfterSlider } from '../../../components/common/BeforeAfterSlider';
 import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
+import { DarkParticleNetwork } from '../../../components/common/DarkParticleNetwork';
 
 export const ProjectsShowcase = () => {
   const [filter, setFilter] = useState('all');
@@ -14,9 +15,10 @@ export const ProjectsShowcase = () => {
     : homeShowcaseProjects.filter(p => p.category === filter);
 
   return (
-    <section id="projects" className="py-20 lg:py-28 bg-revox-dark text-white relative overflow-hidden">
-      {/* Background tech grids & glows */}
-      <div className="absolute inset-0 bg-tech-grid-dark opacity-60 pointer-events-none" />
+    <section id="projects" className="py-20 lg:py-28 bg-[#09090B] text-white relative overflow-hidden">
+      {/* Background tech grids, constellation particles & glows */}
+      <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
+      <DarkParticleNetwork density="normal" maxDistance={150} opacity={0.85} />
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-revox-red/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -55,11 +57,11 @@ export const ProjectsShowcase = () => {
               {/* Interactive Before/After Slider (7 cols) */}
               <div className="lg:col-span-7">
                 <BeforeAfterSlider
-                  beforeImage="/images/gia-cong/before-after-01.jpg"
-                  afterImage="/images/home/finish1-640.webp"
-                  beforeLabel="Trước khi làm (Bạc màu & trầy xước)"
-                  afterLabel="Sau phục hồi (Sơn da DL-1 & nhựa VPL)"
-                  aspectRatio="aspect-[16/10]"
+                  beforeImage="/images/projects/bmw-before-red.jpg"
+                  afterImage="/images/projects/bmw-after-beige.jpg"
+                  beforeLabel="Trước khi làm (Nội thất Đỏ cũ)"
+                  afterLabel="Sau đổi màu & phục hồi (Đen & Kem REVOX)"
+                  aspectRatio="aspect-[2/1]"
                 />
               </div>
 

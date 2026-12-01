@@ -42,12 +42,12 @@ export const ProductHighlights = () => {
             <Reveal variant="fade-right" duration={800}>
               <div className="relative rounded-3xl overflow-hidden shadow-card border border-revox-neutral-border aspect-[4/5] bg-revox-dark">
                 <img
-                  src="/images/home/finish3-640.webp"
-                  alt="Chất liệu bề mặt da nội thất ô tô sau khi sơn phục hồi bằng REVOX"
-                  className="w-full h-full object-cover"
+                  src="/images/home/tech-rd-lab.jpg"
+                  alt="Kiểm nghiệm độ đàn hồi và công thức sơn gốc nước Polyurethane REVOX trên da Nappa chuẩn OEM"
+                  className="w-full h-full object-cover object-top"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = '/images/gia-cong/before-after-05.jpg';
+                    e.target.src = '/images/home/finish3-640.webp';
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-revox-dark/80 via-transparent to-transparent" />
