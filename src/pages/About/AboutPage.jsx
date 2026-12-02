@@ -418,30 +418,59 @@ export const AboutPage = () => {
       {/* 7. TRIẾT LÝ — Protection • Restoration • Performance (Dark banner) */}
       <section className="relative py-20 sm:py-24 lg:py-28 overflow-hidden bg-[#09090B]">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center scale-105"
           style={{ backgroundImage: "url('/images/solutions/garage-service.jpg')" }}
         />
-        <div className="absolute inset-0 bg-[#09090B]/88" />
+        <div
+          className="absolute inset-0 bg-black/80 backdrop-blur-[2px]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(9,9,11,0.82) 0%, rgba(9,9,11,0.76) 50%, rgba(9,9,11,0.86) 100%)'
+          }}
+        />
         <DarkParticleNetwork density="normal" maxDistance={145} opacity={0.9} />
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
-          <Reveal variant="fade-up">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-12">
-              Protection • Restoration • Performance
-            </h2>
-          </Reveal>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-12 drop-shadow-sm flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-1">
+            <Reveal variant="fade-left" duration={800} as="span" className="inline-block">
+              Protection
+            </Reveal>
+            <Reveal variant="zoom-in" duration={700} delay={120} as="span" className="inline-block text-revox-red">
+              •
+            </Reveal>
+            <Reveal variant="zoom-in" duration={750} delay={150} as="span" className="inline-block">
+              Restoration
+            </Reveal>
+            <Reveal variant="zoom-in" duration={700} delay={120} as="span" className="inline-block text-revox-red">
+              •
+            </Reveal>
+            <Reveal variant="fade-right" duration={800} as="span" className="inline-block">
+              Performance
+            </Reveal>
+          </h2>
 
-          <StaggerContainer staggerDelay={120} className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            {philosophyItems.map((item) => (
-              <div key={item.title} className="px-2">
-                <p className="text-5xl font-black text-revox-red mb-3 font-heading">
-                  {item.letter}
-                </p>
-                <p className="text-xl font-bold mb-2 text-white">{item.title}</p>
-                <p className="text-white/70 text-sm leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </StaggerContainer>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            {philosophyItems.map((item, idx) => {
+              const variant =
+                idx === 0 ? 'fade-left' : idx === 2 ? 'fade-right' : 'zoom-in';
+              const delay = idx === 1 ? 220 : 120;
+              return (
+                <Reveal
+                  key={item.title}
+                  variant={variant}
+                  delay={delay}
+                  duration={850}
+                  className="px-2"
+                >
+                  <p className="text-5xl font-black text-revox-red mb-3 font-heading drop-shadow-sm">
+                    {item.letter}
+                  </p>
+                  <p className="text-xl font-bold mb-2 text-white">{item.title}</p>
+                  <p className="text-white/85 text-sm leading-relaxed">{item.desc}</p>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </section>
 

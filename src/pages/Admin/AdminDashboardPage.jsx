@@ -1,48 +1,68 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Users, 
-  PhoneCall, 
-  FileText, 
-  Mail, 
-  CheckCircle, 
-  Clock, 
-  AlertCircle, 
-  RefreshCw, 
-  Download, 
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Users,
+  PhoneCall,
+  FileText,
+  CheckCircle2,
   Search,
-  Filter,
   Car,
-  ShieldCheck,
-  ChevronRight,
   Lock,
-  LogOut
+  LogOut,
+  Package,
+  Plus,
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Star,
+  AlertTriangle
 } from 'lucide-react';
 import { apiService } from '../../services/apiService';
+import { useProducts } from '../../hooks/useProducts';
 import { AuthModal } from '../../components/auth/AuthModal';
+import { ProductFormPanel } from './components/ProductFormPanel';
+
+const DEFAULT_PRODUCT_IMAGE = '/images/products/home/revox-vpl-4kg-800.webp';
 
 export const AdminDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState(() => apiService.getCurrentUser());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('consultations'); // 'consultations' | 'quotes' | 'contacts' | 'newsletter'
+  const [activeTab, setActiveTab] = useState('products'); // 'products' | 'consultations' | 'quotes'
   const [consultations, setConsultations] = useState([]);
   const [quotes, setQuotes] = useState([]);
-  const [contacts, setContacts] = useState([]);
-  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [productCategoryFilter, setProductCategoryFilter] = useState('all');
+
+  // Product CRUD states
+  const { products, categories, refreshProducts } = useProducts();
+  const [isProductFormOpen, setIsProductFormOpen] = useState(true);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [deletingProduct, setDeletingProduct] = useState(null);
+  const [toast, setToast] = useState(null);
+  const productFormRef = useRef(null);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+  };
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [cData, qData, sData] = await Promise.all([
+      const [cData, qData] = await Promise.all([
         apiService.getConsultations(),
         apiService.getQuotes(),
-        apiService.getAdminStats()
+        refreshProducts()
       ]);
       setConsultations(cData || []);
       setQuotes(qData || []);
-      setStats(sData || null);
     } catch (err) {
       console.error('Error fetching admin data:', err);
     } finally {
@@ -58,11 +78,70 @@ export const AdminDashboardPage = () => {
 
   const handleUpdateStatus = async (id, newStatus) => {
     await apiService.updateConsultationStatus(id, newStatus);
-    setConsultations(prev => prev.map(item => (item._id === id || item.id === id) ? { ...item, status: newStatus } : item));
+    setConsultations((prev) =>
+      prev.map((item) => (item._id === id || item.id === id ? { ...item, status: newStatus } : item))
+    );
+  };
+
+  const scrollToProductForm = () => {
+    setTimeout(() => {
+      if (productFormRef.current) {
+        const y = productFormRef.current.getBoundingClientRect().top + window.scrollY - 24;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }, 60);
+  };
+
+  const handleOpenCreateProduct = () => {
+    setActiveTab('products');
+    setEditingProduct(null);
+    setIsProductFormOpen(true);
+    scrollToProductForm();
+  };
+
+  const handleOpenEditProduct = (product) => {
+    setActiveTab('products');
+    setEditingProduct(product);
+    setIsProductFormOpen(true);
+    scrollToProductForm();
+  };
+
+  const handleSaveProduct = async (payload) => {
+    if (editingProduct) {
+      const targetId = editingProduct.id || editingProduct._id;
+      await apiService.updateProduct(targetId, payload);
+      setEditingProduct(null);
+      showToast(`Đã cập nhật sản phẩm "${payload.name}" (${payload.code}).`);
+    } else {
+      await apiService.createProduct(payload);
+      showToast(`Đã thêm sản phẩm mới "${payload.name}" (${payload.code}).`);
+    }
+  };
+
+  const handleToggleFeatured = async (product) => {
+    const targetId = product.id || product._id;
+    const nextValue = !product.isFeatured;
+    await apiService.updateProduct(targetId, { isFeatured: nextValue });
+    showToast(
+      nextValue
+        ? `Đã đánh dấu nổi bật: ${product.code}`
+        : `Đã bỏ nổi bật: ${product.code}`
+    );
+  };
+
+  const handleConfirmDeleteProduct = async () => {
+    if (!deletingProduct) return;
+    const targetId = deletingProduct.id || deletingProduct._id;
+    const name = deletingProduct.name;
+    const code = deletingProduct.code;
+    await apiService.deleteProduct(targetId);
+    setDeletingProduct(null);
+    showToast(`Đã xóa sản phẩm "${name}" (${code}).`);
   };
 
   const handleExportData = () => {
     const dataToExport = {
+      products,
       consultations,
       quotes,
       exportedAt: new Date().toISOString()
@@ -71,27 +150,61 @@ export const AdminDashboardPage = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `REVOX_Leads_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `REVOX_Admin_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const filteredConsultations = consultations.filter(item => {
-    const matchesSearch = 
-      (item.fullName || item.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.phone || '').includes(searchQuery) ||
-      (item.carModel || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filteredConsultations = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return consultations.filter((item) => {
+      const matchesSearch =
+        !q ||
+        (item.fullName || item.name || '').toLowerCase().includes(q) ||
+        (item.phone || '').includes(q) ||
+        (item.carModel || '').toLowerCase().includes(q);
+      const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [consultations, searchQuery, statusFilter]);
 
-  const filteredQuotes = quotes.filter(item => {
-    return (item.fullName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-           (item.workshopName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-           (item.phone || '').includes(searchQuery);
-  });
+  const filteredQuotes = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return quotes.filter((item) => {
+      if (!q) return true;
+      return (
+        (item.fullName || '').toLowerCase().includes(q) ||
+        (item.workshopName || '').toLowerCase().includes(q) ||
+        (item.phone || '').includes(q)
+      );
+    });
+  }, [quotes, searchQuery]);
 
-  const pendingConsultationsCount = consultations.filter(c => c.status === 'pending').length;
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return products.filter((item) => {
+      const matchesCategory =
+        productCategoryFilter === 'all' || item.category === productCategoryFilter;
+      const matchesSearch =
+        !q ||
+        (item.code || '').toLowerCase().includes(q) ||
+        (item.name || '').toLowerCase().includes(q) ||
+        (item.surfaceType || '').toLowerCase().includes(q) ||
+        (item.summary || '').toLowerCase().includes(q) ||
+        (item.categoryName || '').toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, searchQuery, productCategoryFilter]);
+
+  const pendingConsultationsCount = consultations.filter((c) => c.status === 'pending').length;
+  const featuredProductsCount = products.filter((p) => p.isFeatured).length;
+
+  const searchPlaceholder =
+    activeTab === 'products'
+      ? 'Tìm mã SP, tên, bề mặt...'
+      : activeTab === 'quotes'
+      ? 'Tìm người liên hệ, garage, SĐT...'
+      : 'Tìm tên, SĐT, dòng xe...';
 
   if (!currentUser) {
     return (
@@ -102,7 +215,7 @@ export const AdminDashboardPage = () => {
           </div>
           <h2 className="text-2xl font-black text-slate-900">Khu Vực Quản Trị Viên</h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Vui lòng đăng nhập bằng tài khoản Quản trị để xem danh sách khách hàng, yêu cầu báo giá và dữ liệu từ MongoDB.
+            Vui lòng đăng nhập bằng tài khoản Quản trị để quản lý danh mục sản phẩm, yêu cầu tư vấn và báo giá khách hàng.
           </p>
           <button
             onClick={() => setIsAuthModalOpen(true)}
@@ -125,161 +238,183 @@ export const AdminDashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] py-8 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-[1440px] mx-auto space-y-6">
 
-        {/* Top Header */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-revox-red mb-1">
-              <ShieldCheck className="w-4 h-4" />
-              <span>REVOX Automotive Admin Portal</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Quản Trị Yêu Cầu & Báo Giá Khách Hàng
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Hệ thống Backend REST API đang đồng bộ trực tiếp với MongoDB Atlas.
-            </p>
+        {/* Toast Notification */}
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-white/10 flex items-center gap-2.5 text-xs font-bold animate-fade-in">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{toast.message}</span>
           </div>
+        )}
 
-          <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block pr-2 border-r border-slate-200">
-              <p className="text-xs font-bold text-slate-900">{currentUser.fullName || currentUser.email}</p>
-              <p className="text-[10px] text-slate-400 uppercase font-semibold">{currentUser.role || 'Admin'}</p>
+        {/* 2-Column Workspace: Left Vertical Sidebar + Right Main Content */}
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+
+          {/* Left Vertical Sidebar */}
+          <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('products');
+                  setSearchQuery('');
+                }}
+                className={`w-full text-left bg-white p-5 rounded-2xl border shadow-sm flex items-center justify-between transition cursor-pointer ${
+                  activeTab === 'products'
+                    ? 'border-revox-red ring-2 ring-red-100'
+                    : 'border-slate-200/80 hover:border-slate-300'
+                }`}
+              >
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Danh mục sản phẩm</p>
+                  <p className="text-2xl font-black text-slate-900 mt-1">{products.length}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">{featuredProductsCount} sản phẩm nổi bật</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center font-bold shrink-0">
+                  <Package className="w-6 h-6" />
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('consultations');
+                  setSearchQuery('');
+                }}
+                className={`w-full text-left bg-white p-5 rounded-2xl border shadow-sm flex items-center justify-between relative overflow-hidden transition cursor-pointer ${
+                  activeTab === 'consultations'
+                    ? 'border-revox-red ring-2 ring-red-100'
+                    : 'border-red-100 hover:border-red-200'
+                }`}
+              >
+                <div className="absolute top-0 right-0 w-2 h-full bg-revox-red" />
+                <div>
+                  <p className="text-xs font-semibold text-revox-red uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-revox-red animate-ping" />
+                    Chờ gọi tư vấn
+                  </p>
+                  <p className="text-2xl font-black text-revox-red mt-1">
+                    {pendingConsultationsCount}
+                    <span className="text-xs font-bold text-slate-400 ml-1.5">/ {consultations.length} tổng</span>
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Cần liên hệ trong 15 phút</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center font-bold shrink-0">
+                  <PhoneCall className="w-6 h-6" />
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('quotes');
+                  setSearchQuery('');
+                }}
+                className={`w-full text-left bg-white p-5 rounded-2xl border shadow-sm flex items-center justify-between transition cursor-pointer ${
+                  activeTab === 'quotes'
+                    ? 'border-amber-400 ring-2 ring-amber-100'
+                    : 'border-slate-200/80 hover:border-slate-300'
+                }`}
+              >
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Yêu cầu báo giá</p>
+                  <p className="text-2xl font-black text-slate-900 mt-1">{quotes.length}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Xưởng & Garage đối tác</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+                  <FileText className="w-6 h-6" />
+                </div>
+              </button>
             </div>
 
+            {/* Bottom Logout Button */}
             <button
-              onClick={fetchData}
-              disabled={loading}
-              className="px-4 py-2.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Làm mới</span>
-            </button>
-
-            <button
-              onClick={handleExportData}
-              className="px-4 py-2.5 rounded-full text-xs font-bold bg-slate-900 hover:bg-black text-white transition flex items-center gap-2 cursor-pointer shadow-sm"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Xuất dữ liệu</span>
-            </button>
-
-            <button
+              type="button"
               onClick={() => {
                 apiService.logout();
                 setCurrentUser(null);
               }}
-              className="p-2.5 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 transition cursor-pointer"
-              title="Đăng xuất"
+              className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-red-50 border border-slate-200/80 hover:border-red-200 text-slate-700 hover:text-revox-red text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
+              <span>Đăng xuất</span>
             </button>
-          </div>
-        </div>
+          </aside>
 
-        {/* 4 Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng yêu cầu tư vấn</p>
-              <p className="text-2xl font-black text-slate-900 mt-1">{consultations.length}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Khách hàng để lại thông tin</p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-              <Users className="w-6 h-6" />
-            </div>
-          </div>
+          {/* Right Main Content */}
+          <div className="flex-1 min-w-0 w-full space-y-6">
 
-          <div className="bg-white p-5 rounded-2xl border border-red-100 shadow-sm flex items-center justify-between relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-2 h-full bg-revox-red" />
-            <div>
-              <p className="text-xs font-semibold text-revox-red uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-revox-red animate-ping" />
-                Chờ gọi tư vấn
-              </p>
-              <p className="text-2xl font-black text-revox-red mt-1">{pendingConsultationsCount}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Cần liên hệ trong 15 phút</p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center font-bold">
-              <PhoneCall className="w-6 h-6" />
-            </div>
+            {/* Inline Product Form directly on Admin page */}
+        {activeTab === 'products' && isProductFormOpen && (
+          <div ref={productFormRef}>
+            <ProductFormPanel
+              initialProduct={editingProduct}
+              onSave={handleSaveProduct}
+              onCancelEdit={() => setEditingProduct(null)}
+              onClosePanel={() => {
+                setIsProductFormOpen(false);
+                setEditingProduct(null);
+              }}
+            />
           </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Yêu cầu báo giá</p>
-              <p className="text-2xl font-black text-slate-900 mt-1">{quotes.length}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Xưởng & Garage đối tác</p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-              <FileText className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Trạng thái API Backend</p>
-              <p className="text-sm font-black text-green-600 mt-2 flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
-                ONLINE (Port 5000)
-              </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Express + JSON DB</p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center font-bold">
-              <CheckCircle className="w-6 h-6" />
-            </div>
-          </div>
-        </div>
+        )}
 
         {/* Navigation Tabs + Search Bar */}
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            
-            {/* Tabs */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setActiveTab('consultations')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'consultations'
-                    ? 'bg-revox-red text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>Yêu cầu tư vấn ({consultations.length})</span>
-                {pendingConsultationsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white text-revox-red font-black">
-                    {pendingConsultationsCount}
-                  </span>
-                )}
-              </button>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
 
-              <button
-                onClick={() => setActiveTab('quotes')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'quotes'
-                    ? 'bg-revox-red text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Báo giá đối tác ({quotes.length})</span>
-              </button>
+            {/* Active Section Title */}
+            <div className="flex items-center gap-2">
+              {activeTab === 'products' ? (
+                <div className="px-4 py-2 rounded-xl text-xs font-bold bg-revox-red text-white shadow-sm inline-flex items-center gap-2">
+                  <Package className="w-3.5 h-3.5" />
+                  <span>Quản lý sản phẩm ({products.length})</span>
+                </div>
+              ) : activeTab === 'consultations' ? (
+                <div className="px-4 py-2 rounded-xl text-xs font-bold bg-revox-red text-white shadow-sm inline-flex items-center gap-2">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Yêu cầu tư vấn ({consultations.length})</span>
+                  {pendingConsultationsCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-white text-revox-red font-black">
+                      {pendingConsultationsCount}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="px-4 py-2 rounded-xl text-xs font-bold bg-revox-red text-white shadow-sm inline-flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Báo giá đối tác ({quotes.length})</span>
+                </div>
+              )}
             </div>
 
-            {/* Search & Filter */}
-            <div className="flex items-center gap-2">
+            {/* Search & Filters */}
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Tìm tên, SĐT, dòng xe..."
+                  placeholder={searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-4 py-1.5 text-xs rounded-xl bg-slate-100 border border-slate-200 focus:outline-none focus:border-revox-red w-48 sm:w-60"
+                  className="pl-8 pr-4 py-1.5 text-xs rounded-xl bg-slate-100 border border-slate-200 focus:bg-white focus:outline-none focus:border-revox-red w-48 sm:w-60"
                 />
               </div>
+
+              {activeTab === 'products' && (
+                <select
+                  value={productCategoryFilter}
+                  onChange={(e) => setProductCategoryFilter(e.target.value)}
+                  className="py-1.5 px-3 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-700 focus:outline-none cursor-pointer"
+                >
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name} ({cat.count})
+                    </option>
+                  ))}
+                </select>
+              )}
 
               {activeTab === 'consultations' && (
                 <select
@@ -294,11 +429,174 @@ export const AdminDashboardPage = () => {
                 </select>
               )}
             </div>
-
           </div>
 
-          {/* Table Content */}
-          {activeTab === 'consultations' ? (
+          {/* Tab Content */}
+          {activeTab === 'products' ? (
+            <div className="space-y-3">
+              {/* Sub-bar showing filtered count + quick add */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>
+                  Hiển thị <strong className="text-slate-900">{filteredProducts.length}</strong> / {products.length} sản phẩm
+                </span>
+                <button
+                  type="button"
+                  onClick={handleOpenCreateProduct}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-revox-red hover:underline cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Thêm sản phẩm mới ngay</span>
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                {filteredProducts.length === 0 ? (
+                  <div className="py-14 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                      <Package className="w-6 h-6" />
+                    </div>
+                    <p className="text-slate-500 text-xs font-semibold">
+                      {products.length === 0
+                        ? 'Chưa có sản phẩm nào trong hệ thống. Hãy thêm sản phẩm đầu tiên!'
+                        : 'Không tìm thấy sản phẩm nào phù hợp với bộ lọc hiện tại.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleOpenCreateProduct}
+                      className="px-4 py-2 rounded-xl bg-revox-red text-white text-xs font-bold hover:bg-revox-red-hover transition cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm sản phẩm mới</span>
+                    </button>
+                  </div>
+                ) : (
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
+                        <th className="py-3 px-4">Sản phẩm</th>
+                        <th className="py-3 px-4">Danh mục & Bề mặt</th>
+                        <th className="py-3 px-4">Quy cách</th>
+                        <th className="py-3 px-4 text-center">Nổi bật</th>
+                        <th className="py-3 px-4 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                      {filteredProducts.map((product) => {
+                        const prodId = product.id || product._id;
+                        return (
+                          <tr key={prodId} className="hover:bg-slate-50/80 transition">
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3 min-w-[260px]">
+                                <div className="relative w-12 h-12 rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                                  <img
+                                    src={product.imageUrl || product.image || DEFAULT_PRODUCT_IMAGE}
+                                    alt={product.name}
+                                    className="w-full h-full object-contain"
+                                    onError={(e) => {
+                                      e.target.onerror = null;
+                                      e.target.src = DEFAULT_PRODUCT_IMAGE;
+                                    }}
+                                  />
+                                  {product.images?.length > 1 && (
+                                    <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-slate-900/80 text-white text-[9px] font-bold leading-tight">
+                                      +{product.images.length - 1}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="px-2 py-0.5 rounded-md bg-red-50 text-revox-red font-mono font-black text-[10px] border border-red-100">
+                                      {product.code}
+                                    </span>
+                                    <span className="font-bold text-slate-900 truncate max-w-[260px]" title={product.name}>
+                                      {product.name}
+                                    </span>
+                                  </div>
+                                  <p
+                                    className="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-md"
+                                    title={product.summary || product.description}
+                                  >
+                                    {product.summary || product.description || 'Chưa có mô tả ngắn'}
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-4 min-w-[180px]">
+                              <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                                {product.categoryName || product.category}
+                              </span>
+                              <p className="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-[210px]" title={product.surfaceType}>
+                                {product.surfaceType || 'Nội thất ô tô'}
+                              </p>
+                            </td>
+
+                            <td className="py-3.5 px-4 min-w-[150px]">
+                              <p className="font-semibold text-slate-800 text-[11px]">
+                                {product.specifications?.capacity || 'Theo quy cách chuẩn'}
+                              </p>
+                              <p className="text-[10px] text-slate-400 mt-0.5 line-clamp-1 max-w-[170px]" title={product.specifications?.base}>
+                                {product.specifications?.base || 'Hệ chuyên dụng REVOX'}
+                              </p>
+                            </td>
+
+                            <td className="py-3.5 px-4 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFeatured(product)}
+                                title={product.isFeatured ? 'Bỏ đánh dấu nổi bật' : 'Đánh dấu sản phẩm nổi bật'}
+                                className={`p-2 rounded-xl border transition cursor-pointer ${
+                                  product.isFeatured
+                                    ? 'bg-amber-50 border-amber-200 text-amber-500'
+                                    : 'bg-white border-slate-200 text-slate-300 hover:text-amber-400 hover:border-amber-200'
+                                }`}
+                              >
+                                <Star className={`w-4 h-4 ${product.isFeatured ? 'fill-amber-400' : ''}`} />
+                              </button>
+                            </td>
+
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Link
+                                  to={`/san-pham/${prodId}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
+                                  title="Xem trang sản phẩm"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </Link>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditProduct(product)}
+                                  className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer"
+                                  title="Chỉnh sửa sản phẩm"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>Sửa</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setDeletingProduct(product)}
+                                  className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer"
+                                  title="Xóa sản phẩm"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>Xóa</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          ) : activeTab === 'consultations' ? (
             <div className="overflow-x-auto">
               {filteredConsultations.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 text-xs">
@@ -433,10 +731,54 @@ export const AdminDashboardPage = () => {
               )}
             </div>
           )}
-
         </div>
-
+          </div>
+        </div>
       </div>
+
+      {/* Delete Product Confirmation Modal */}
+      {deletingProduct && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingProduct(null);
+          }}
+        >
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black text-slate-900">Xác nhận xóa sản phẩm</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Bạn có chắc chắn muốn xóa sản phẩm{' '}
+                  <strong className="text-slate-900">{deletingProduct.name}</strong>{' '}
+                  (<span className="font-mono text-revox-red">{deletingProduct.code}</span>)? Sản phẩm sẽ lập tức ẩn khỏi trang Danh mục.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletingProduct(null)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteProduct}
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-revox-red hover:bg-revox-red-hover text-white shadow-red-glow transition inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Xóa sản phẩm</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

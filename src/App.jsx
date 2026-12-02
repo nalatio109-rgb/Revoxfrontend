@@ -31,10 +31,12 @@ export function App() {
         <Route path="kien-thuc/:id" element={<ArticleDetailPage />} />
         <Route path="bao-gia" element={<PricingPage />} />
         <Route path="lien-he" element={<ContactPage />} />
-        <Route path="admin" element={<AdminDashboardPage />} />
       </Route>
 
-      {/* 2. Standalone Interactive Interior Refinishing Studio */}
+      {/* 2. Standalone Admin Portal (no storefront navbar/footer) */}
+      <Route path="/admin" element={<AdminDashboardPage />} />
+
+      {/* 3. Standalone Interactive Interior Refinishing Studio */}
       <Route path="/studio" element={<RevoxInteriorStudio />} />
 
       {/* Fallback */}

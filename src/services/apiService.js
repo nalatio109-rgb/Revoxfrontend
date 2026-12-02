@@ -6,11 +6,180 @@
 
 const API_BASE = '/api';
 
+const LEGACY_PRODUCTS_KEY = "revox_products_catalogue";
+
 const STORAGE_KEYS = {
   CONSULTATIONS: "revox_consultations",
   QUOTES: "revox_quote_requests",
   CONTACTS: "revox_contact_messages",
-  NEWSLETTER: "revox_newsletter_subs"
+  NEWSLETTER: "revox_newsletter_subs",
+  PRODUCTS: "revox_dynamic_products"
+};
+
+export const PRODUCT_CATEGORY_OPTIONS = [
+  { id: 'plastic', name: 'Sơn nhựa nội thất' },
+  { id: 'leather', name: 'Phục hồi da nội thất' },
+  { id: 'felt', name: 'Phục hồi nỉ' },
+  { id: 'tools', name: 'Dụng cụ thi công' }
+];
+
+const LEGACY_CATEGORY_MAP = {
+  care: 'leather',
+  supplies: 'tools'
+};
+
+const CATEGORY_NAME_MAP = PRODUCT_CATEGORY_OPTIONS.reduce((acc, item) => {
+  acc[item.id] = item.name;
+  return acc;
+}, {});
+
+const resolveCategoryId = (rawCategory) => {
+  const mapped = LEGACY_CATEGORY_MAP[rawCategory] || rawCategory;
+  return CATEGORY_NAME_MAP[mapped] ? mapped : 'leather';
+};
+
+const getAuthHeaders = () => {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('revox_admin_token') : null;
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+};
+
+const notifyProductsUpdated = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('revox:products-updated'));
+  }
+};
+
+const slugify = (text = '') =>
+  String(text)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const generateUniqueProductId = (code, name, existingList) => {
+  const existingIds = new Set(existingList.map((p) => p.id));
+  const base = slugify(code || name) || `revox-${Date.now()}`;
+  let candidate = base.startsWith('revox-') ? base : `revox-${base}`;
+  let suffix = 2;
+  while (existingIds.has(candidate)) {
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
+};
+
+const normalizeImagesList = (item) => {
+  if (Array.isArray(item?.images) && item.images.length > 0) {
+    return [...new Set(item.images.map((u) => String(u || '').trim()).filter(Boolean))];
+  }
+  const single = String(item?.imageUrl || item?.image || '').trim();
+  return single ? [single] : [];
+};
+
+const normalizeCategoryOnItem = (item) => {
+  const category = resolveCategoryId(item?.category);
+  const images = normalizeImagesList(item);
+  return {
+    ...item,
+    category,
+    categoryName: CATEGORY_NAME_MAP[category],
+    images,
+    imageUrl: images[0] || item?.imageUrl || ''
+  };
+};
+
+const readLocalProducts = () => {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  try {
+    // Dọn dẹp cache cũ chứa dữ liệu tĩnh (nếu có)
+    if (localStorage.getItem(LEGACY_PRODUCTS_KEY)) {
+      localStorage.removeItem(LEGACY_PRODUCTS_KEY);
+    }
+    const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map(normalizeCategoryOnItem);
+      }
+    }
+  } catch (err) {
+    console.warn('[REVOX API] Failed to read stored products:', err.message);
+  }
+  return [];
+};
+
+const writeLocalProducts = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(list));
+    notifyProductsUpdated();
+  } catch (err) {
+    console.error('[REVOX API] Failed to persist products to localStorage:', err.message);
+    throw new Error('Dung lượng lưu trữ trình duyệt đã đầy. Hãy chọn ảnh nhẹ hơn hoặc dùng đường dẫn URL ảnh.');
+  }
+};
+
+const normalizeProductPayload = (payload, existing = null, existingList = []) => {
+  const category = resolveCategoryId(payload.category ?? existing?.category);
+  const code = (payload.code ?? existing?.code ?? '').trim();
+  const name = (payload.name ?? existing?.name ?? '').trim();
+  const id = existing?.id || payload.id || generateUniqueProductId(code, name, existingList);
+
+  const rawFeatures = payload.features ?? existing?.features ?? [];
+  const features = Array.isArray(rawFeatures)
+    ? rawFeatures.map((f) => String(f).trim()).filter(Boolean)
+    : String(rawFeatures)
+        .split('\n')
+        .map((f) => f.trim())
+        .filter(Boolean);
+
+  const specs = payload.specifications || existing?.specifications || {};
+
+  let images;
+  if (Array.isArray(payload.images)) {
+    images = [...new Set(payload.images.map((u) => String(u || '').trim()).filter(Boolean))];
+  } else if (payload.imageUrl !== undefined) {
+    const single = String(payload.imageUrl || '').trim();
+    const prevRest = Array.isArray(existing?.images) ? existing.images.slice(1) : [];
+    images = single ? [...new Set([single, ...prevRest])] : [];
+  } else {
+    images = normalizeImagesList(existing);
+  }
+
+  return {
+    ...(existing || {}),
+    id,
+    code: code || id.toUpperCase(),
+    name: name || 'Sản phẩm REVOX mới',
+    category,
+    categoryName: CATEGORY_NAME_MAP[category] || 'Phục hồi da nội thất',
+    surfaceType: (payload.surfaceType ?? existing?.surfaceType ?? 'Nội thất ô tô').trim(),
+    summary: (payload.summary ?? existing?.summary ?? '').trim(),
+    description: (payload.description ?? existing?.description ?? payload.summary ?? '').trim(),
+    features: features.length > 0 ? features : [
+      'Công thức chuyên dụng chuẩn OEM cho nội thất ô tô',
+      'Độ bám dính cao, giữ trọn vân bề mặt nguyên bản'
+    ],
+    application: (payload.application ?? existing?.application ?? '').trim(),
+    specifications: {
+      capacity: (specs.capacity ?? '500ml / 1L / 4L').trim(),
+      base: (specs.base ?? (category === 'plastic' ? 'Hệ dung môi chuyên dụng' : 'Hệ gốc nước thân thiện môi trường')).trim(),
+      coverage: (specs.coverage ?? '3 - 5 m²/lít tùy hiện trạng bề mặt').trim(),
+      cureTime: (specs.cureTime ?? 'Khô bề mặt 15 - 30 phút, lưu hóa 24 giờ').trim()
+    },
+    images,
+    imageUrl: images[0] || '',
+    isFeatured: Boolean(payload.isFeatured ?? existing?.isFeatured ?? false),
+    updatedAt: new Date().toISOString()
+  };
 };
 
 export const apiService = {
@@ -279,5 +448,118 @@ export const apiService = {
   logout() {
     localStorage.removeItem('revox_admin_token');
     localStorage.removeItem('revox_admin_user');
+  },
+
+  /**
+   * 8. Quản lý sản phẩm (CRUD) - Kết nối REST API & tự động fallback localStorage
+   */
+  getProductsSync() {
+    return readLocalProducts();
+  },
+
+  getDynamicCategories(productList = null) {
+    const list = Array.isArray(productList) ? productList : readLocalProducts();
+    return [
+      { id: 'all', name: 'Tất cả sản phẩm', count: list.length },
+      ...PRODUCT_CATEGORY_OPTIONS.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        count: list.filter((p) => resolveCategoryId(p.category) === cat.id).length
+      }))
+    ];
+  },
+
+  async getProducts() {
+    try {
+      const res = await fetch(`${API_BASE}/products`);
+      if (res.ok) {
+        const json = await res.json();
+        const remoteList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : null);
+        if (remoteList !== null) {
+          const normalizedList = remoteList.map(normalizeCategoryOnItem);
+          try {
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(normalizedList));
+          } catch {
+            // ignore cache quota error
+          }
+          return normalizedList;
+        }
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback getProducts to localStorage:', err.message);
+    }
+    return readLocalProducts();
+  },
+
+  async createProduct(payload) {
+    const current = readLocalProducts();
+    const newProduct = normalizeProductPayload(payload, null, current);
+
+    try {
+      const res = await fetch(`${API_BASE}/products`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(newProduct)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const created = json.data || newProduct;
+        const nextList = [created, ...current.filter((p) => p.id !== created.id)];
+        writeLocalProducts(nextList);
+        return { success: true, source: 'api', data: created };
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback createProduct to localStorage:', err.message);
+    }
+
+    const nextList = [newProduct, ...current];
+    writeLocalProducts(nextList);
+    return { success: true, source: 'local', data: newProduct };
+  },
+
+  async updateProduct(id, payload) {
+    const current = readLocalProducts();
+    const existing = current.find((p) => p.id === id || p._id === id);
+    const updatedProduct = normalizeProductPayload(payload, existing || { id }, current);
+
+    try {
+      const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updatedProduct)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const saved = json.data || updatedProduct;
+        const nextList = current.map((p) => (p.id === id || p._id === id) ? saved : p);
+        writeLocalProducts(nextList);
+        return { success: true, source: 'api', data: saved };
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback updateProduct to localStorage:', err.message);
+    }
+
+    const nextList = current.map((p) => (p.id === id || p._id === id) ? updatedProduct : p);
+    writeLocalProducts(nextList);
+    return { success: true, source: 'local', data: updatedProduct };
+  },
+
+  async deleteProduct(id) {
+    const current = readLocalProducts();
+    let syncedApi = false;
+
+    try {
+      const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      if (res.ok) syncedApi = true;
+    } catch (err) {
+      console.warn('[REVOX API] Fallback deleteProduct to localStorage:', err.message);
+    }
+
+    const nextList = current.filter((p) => p.id !== id && p._id !== id);
+    writeLocalProducts(nextList);
+    return { success: true, source: syncedApi ? 'api' : 'local', data: nextList };
   }
 };

@@ -783,7 +783,7 @@ export const RevoxInteriorStudio = () => {
               </h3>
             </div>
             <p className="text-[11px] text-white/50 leading-relaxed">
-              Cung cấp 47+ mã vật tư chuyên dụng DL-1 & VPL, chuyển giao công nghệ đào tạo kỹ thuật viên phục hồi nội thất chuyên nghiệp.
+              Cung cấp 36+ mã vật tư chuyên dụng DL-1 & VPL, chuyển giao công nghệ đào tạo kỹ thuật viên phục hồi nội thất chuyên nghiệp.
             </p>
           </div>
 

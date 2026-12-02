@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Layers } from 'lucide-react';
-import { productsData, productCategories } from '../../../data/productsData';
+import { useProducts } from '../../../hooks/useProducts';
 import { ProductCard } from '../../../components/common/ProductCard';
 import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
 
 export const FeaturedProducts = ({ onOpenQuote }) => {
   const [selectedCat, setSelectedCat] = useState('all');
+  const { products: productsData, categories: productCategories } = useProducts();
+
+  const featuredList = productsData.filter((p) => p.isFeatured);
+  const sourceAll = featuredList.length >= 4 ? featuredList : productsData;
 
   const filteredProducts = (selectedCat === 'all'
-    ? productsData.slice(0, 4)
+    ? sourceAll.slice(0, 4)
     : productsData.filter(p => p.category === selectedCat).slice(0, 4)
   );
 
@@ -62,19 +66,31 @@ export const FeaturedProducts = ({ onOpenQuote }) => {
         </Reveal>
 
         {/* 4-Column Grid on Desktop with Staggered Reveal */}
-        <StaggerContainer
-          key={selectedCat} // Re-animate smoothly on filter switch
-          staggerDelay={120}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onOpenQuote={onOpenQuote}
-            />
-          ))}
-        </StaggerContainer>
+        {filteredProducts.length > 0 ? (
+          <StaggerContainer
+            key={selectedCat} // Re-animate smoothly on filter switch
+            staggerDelay={120}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          >
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onOpenQuote={onOpenQuote}
+              />
+            ))}
+          </StaggerContainer>
+        ) : (
+          <div className="py-14 px-6 text-center bg-white rounded-3xl border border-revox-neutral-border/80 shadow-sm space-y-2">
+            <Layers className="w-8 h-8 text-revox-red mx-auto opacity-80" />
+            <p className="text-sm font-bold text-revox-dark">
+              Chưa có sản phẩm nào trong danh mục này
+            </p>
+            <p className="text-xs text-revox-neutral-dark">
+              Quản trị viên có thể thêm sản phẩm mới trực tiếp tại trang <Link to="/admin" className="text-revox-red font-bold hover:underline">/admin</Link>.
+            </p>
+          </div>
+        )}
 
       </div>
     </section>

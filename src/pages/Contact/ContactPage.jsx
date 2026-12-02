@@ -384,7 +384,7 @@ export const ContactPage = () => {
                 Phân phối vật tư
               </h3>
               <p className="text-xs text-revox-neutral-dark leading-relaxed">
-                Cung cấp vật tư và 47+ mã sản phẩm REVOX cho gara và đối tác.
+                Cung cấp vật tư và 36+ mã sản phẩm REVOX cho gara và đối tác.
               </p>
             </Link>
 

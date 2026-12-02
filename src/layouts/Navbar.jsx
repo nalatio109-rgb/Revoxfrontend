@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { PhoneCall, Menu, Search, User, ShoppingCart, ShieldCheck, LogOut } from 'lucide-react';
+import { PhoneCall, Menu, Search, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
 import { AuthModal } from '../components/auth/AuthModal';
-import { apiService } from '../services/apiService';
+import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
 
 export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const activeCat = new URLSearchParams(location.search).get('cat');
 
   useEffect(() => {
     setCurrentUser(apiService.getCurrentUser());
@@ -67,6 +69,99 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
               const isActive =
                 location.pathname === link.path ||
                 (link.path !== '/' && location.pathname.startsWith(link.path));
+
+              if (link.path === '/san-pham') {
+                return (
+                  <div
+                    key={link.path}
+                    className="relative"
+                    onMouseEnter={() => setIsProductsMenuOpen(true)}
+                    onMouseLeave={() => setIsProductsMenuOpen(false)}
+                  >
+                    <NavLink
+                      to={link.path}
+                      onClick={() => setIsProductsMenuOpen(false)}
+                      className={`relative px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors duration-200 flex items-center gap-1 font-heading ${
+                        isActive
+                          ? isDarkNav
+                            ? 'text-white font-bold'
+                            : 'text-revox-red font-bold'
+                          : isDarkNav
+                          ? 'text-white/85 hover:text-white'
+                          : 'text-revox-dark/80 hover:text-revox-red'
+                      }`}
+                    >
+                      <span>{link.name}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isProductsMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+
+                      {isActive && (
+                        <span className="absolute -bottom-1 left-3 right-3 h-[2.5px] bg-[#E51D24] rounded-full shadow-[0_0_8px_rgba(229,29,36,0.85)]" />
+                      )}
+                    </NavLink>
+
+                    {/* Hover Dropdown: 4 Product Category Headings */}
+                    <div
+                      className={`absolute left-1/2 -translate-x-1/2 top-full pt-3 w-64 z-50 transition-all duration-200 ${
+                        isProductsMenuOpen
+                          ? 'opacity-100 translate-y-0 pointer-events-auto'
+                          : 'opacity-0 translate-y-1.5 pointer-events-none'
+                      }`}
+                    >
+                      <div
+                        className={`rounded-2xl p-2 border backdrop-blur-xl ${
+                          isDarkNav
+                            ? 'bg-[#111318]/95 border-white/10 shadow-[0_18px_45px_rgba(0,0,0,0.6)]'
+                            : 'bg-white border-slate-200/90 shadow-[0_18px_40px_rgba(15,23,42,0.14)]'
+                        }`}
+                      >
+                        <div className="space-y-0.5">
+                          {PRODUCT_CATEGORY_OPTIONS.map((cat) => {
+                            const isCatActive = location.pathname === '/san-pham' && activeCat === cat.id;
+                            return (
+                              <Link
+                                key={cat.id}
+                                to={`/san-pham?cat=${cat.id}`}
+                                onClick={() => setIsProductsMenuOpen(false)}
+                                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all group/item ${
+                                  isCatActive
+                                    ? 'bg-revox-red text-white shadow-sm'
+                                    : isDarkNav
+                                    ? 'text-white/85 hover:text-white hover:bg-white/10'
+                                    : 'text-revox-dark/85 hover:text-revox-red hover:bg-red-50/70'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2">
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                                      isCatActive
+                                        ? 'bg-white'
+                                        : 'bg-revox-red/70 group-hover/item:bg-revox-red'
+                                    }`}
+                                  />
+                                  <span>{cat.name}</span>
+                                </span>
+                                <ChevronRight
+                                  className={`w-3.5 h-3.5 transition-transform duration-200 group-hover/item:translate-x-0.5 ${
+                                    isCatActive
+                                      ? 'text-white'
+                                      : isDarkNav
+                                      ? 'text-white/40 group-hover/item:text-white'
+                                      : 'text-slate-400 group-hover/item:text-revox-red'
+                                  }`}
+                                />
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <NavLink

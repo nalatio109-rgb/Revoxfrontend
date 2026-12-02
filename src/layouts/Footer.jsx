@@ -47,7 +47,7 @@ export const Footer = ({ onOpenConsultation }) => {
               Đăng ký nhận catalogue & tài liệu kỹ thuật REVOX 2026
             </h3>
             <p className="text-xs text-revox-neutral mt-0.5">
-              Bao gồm 47 mã sản phẩm sơn da, sơn nhựa, bảng màu VPL/DL-1 và quy trình phục hồi cho garage.
+              Bao gồm 36 mã sản phẩm sơn da, sơn nhựa, bảng màu VPL/DL-1 và quy trình phục hồi cho garage.
             </p>
           </div>
 
@@ -168,22 +168,17 @@ export const Footer = ({ onOpenConsultation }) => {
               </li>
               <li>
                 <Link to="/san-pham?cat=leather" className="hover:text-white hover:translate-x-1 inline-block transition-all">
-                  Sơn da & phục hồi
+                  Phục hồi da nội thất
                 </Link>
               </li>
               <li>
                 <Link to="/san-pham?cat=felt" className="hover:text-white hover:translate-x-1 inline-block transition-all">
-                  Sơn nỉ nội thất
+                  Phục hồi nỉ
                 </Link>
               </li>
               <li>
-                <Link to="/san-pham?cat=care" className="hover:text-white hover:translate-x-1 inline-block transition-all">
-                  Dung dịch làm sạch & chăm sóc
-                </Link>
-              </li>
-              <li>
-                <Link to="/san-pham?cat=supplies" className="hover:text-white hover:translate-x-1 inline-block transition-all">
-                  Vật tư & phụ kiện thi công
+                <Link to="/san-pham?cat=tools" className="hover:text-white hover:translate-x-1 inline-block transition-all">
+                  Dụng cụ thi công
                 </Link>
               </li>
             </ul>
@@ -262,7 +257,18 @@ export const Footer = ({ onOpenConsultation }) => {
 
         {/* Copyright & Bottom Bar - Compact */}
         <div className="pt-5 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-revox-neutral gap-3">
-          <p>{companyInfo.copyright}</p>
+          <p>
+            © 2026 Tất cả các quyền được bảo lưu bởi{' '}
+            <a
+              href="https://latio.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white hover:text-revox-red font-semibold transition-colors"
+            >
+              Latio
+            </a>
+            .
+          </p>
           <div className="flex items-center gap-4">
             <a href={`tel:${companyInfo.hotlineTel}`} className="hover:text-white font-semibold">
               {companyInfo.hotline}

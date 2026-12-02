@@ -26,7 +26,7 @@ export const documentSections = [
   {
     id: "catalogue",
     title: "Catalogue sản phẩm",
-    desc: "47 sản phẩm riêng cho da, nhựa và nỉ, kèm hình bao bì và sản phẩm kết hợp.",
+    desc: "36 sản phẩm riêng cho da, nhựa và nỉ, kèm hình bao bì và sản phẩm kết hợp.",
     linkText: "Mở catalogue REVOX ↗",
     icon: "file-text"
   },

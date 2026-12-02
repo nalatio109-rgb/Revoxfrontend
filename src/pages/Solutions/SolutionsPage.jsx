@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Badge } from '../../components/common/Badge';
 import { SectionHeading } from '../../components/common/SectionHeading';
-import { solutionsData, cooperationSteps, applicationProcessSteps } from '../../data/solutionsData';
+import { solutionsData, applicationProcessSteps } from '../../data/solutionsData';
 import { faqData } from '../../data/faqData';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
@@ -223,35 +223,8 @@ export const SolutionsPage = () => {
         </div>
       </section>
 
-      {/* 3. Quy trình hợp tác 5 bước */}
-      <section className="py-20 bg-revox-light/50 border-t border-b border-revox-neutral-border/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            badge="QUY TRÌNH HỢP TÁC"
-            title="Quy trình hợp tác"
-            highlight="5 bước tinh gọn"
-            description="Quy trình làm việc minh bạch, rõ ràng từ bước tiếp nhận nhu cầu tới hỗ trợ kỹ thuật lâu dài."
-            align="center"
-          />
-
-          <StaggerContainer staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-            {cooperationSteps.map((step) => (
-              <div key={step.step} className="bg-white p-6 rounded-3xl border border-revox-neutral-border shadow-card flex flex-col justify-between hover:-translate-y-1.5 transition-transform">
-                <div>
-                  <div className="w-10 h-10 rounded-2xl bg-revox-red-light text-revox-red flex items-center justify-center font-black text-sm mb-4">
-                    {step.step}
-                  </div>
-                  <h4 className="text-base font-bold text-revox-dark mb-2">{step.name}</h4>
-                  <p className="text-xs text-revox-neutral-dark leading-relaxed">{step.desc}</p>
-                </div>
-              </div>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* 4. Quy trình ứng dụng 4 bước */}
-      <section className="py-20 bg-white">
+      {/* 3. Quy trình ứng dụng 4 bước */}
+      <section className="py-20 bg-revox-light/40 border-t border-revox-neutral-border/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             badge="QUY TRÌNH THI CÔNG"
@@ -262,21 +235,39 @@ export const SolutionsPage = () => {
 
           <StaggerContainer staggerDelay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {applicationProcessSteps.map((step) => (
-              <div key={step.step} className="bg-revox-light p-6 rounded-3xl border border-revox-neutral-border flex flex-col justify-between hover:-translate-y-1 transition-transform">
+              <div
+                key={step.step}
+                className="group bg-white p-5 rounded-3xl border border-revox-neutral-border shadow-card hover:shadow-card-hover hover:border-revox-red/50 flex flex-col justify-between hover:-translate-y-1.5 transition-all duration-300"
+              >
                 <div>
-                  <div className="text-3xl font-black text-revox-red mb-3">{step.step}</div>
-                  <h4 className="text-base font-bold text-revox-dark mb-1">{step.name}</h4>
-                  <span className="text-[11px] text-revox-neutral-dark font-medium block mb-3">
+                  {/* Step Process Photo */}
+                  <div className="relative aspect-[16/11] w-full rounded-2xl overflow-hidden mb-4 bg-revox-dark">
+                    <img
+                      src={step.image || `/images/process/step-${parseInt(step.step, 10)}.jpg?v=2`}
+                      alt={step.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/45 to-transparent pointer-events-none" />
+                    <div className="absolute top-3 left-3 w-9 h-9 rounded-xl bg-revox-red text-white flex items-center justify-center font-black text-sm shadow-red-glow">
+                      {step.step}
+                    </div>
+                  </div>
+
+                  <span className="text-[10px] font-bold tracking-wider uppercase text-revox-neutral-dark block mb-1">
                     Thời lượng: {step.duration}
                   </span>
+                  <h4 className="text-base font-bold text-revox-dark mb-2 group-hover:text-revox-red transition-colors">
+                    {step.name}
+                  </h4>
                   <p className="text-xs text-revox-neutral-dark leading-relaxed mb-4">
                     {step.desc}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-revox-neutral-border/60 space-y-1 text-[11px] text-revox-dark font-medium">
+                <div className="pt-3 border-t border-revox-neutral-border/60 space-y-1.5 text-[11px] text-revox-dark font-medium">
                   {step.keyActions.map((a, i) => (
                     <div key={i} className="flex items-center gap-1.5">
-                      <span className="w-1 h-1 rounded-full bg-revox-red" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-revox-red shrink-0" />
                       <span className="line-clamp-1">{a}</span>
                     </div>
                   ))}

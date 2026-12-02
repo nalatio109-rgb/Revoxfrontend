@@ -4,7 +4,7 @@ import { ArrowUpRight, ShieldCheck, Droplets } from 'lucide-react';
 
 export const ProductCard = ({ product, onOpenQuote }) => {
   const imageSrc = product.imageUrl || product.image || '/images/products/home/revox-vpl-4kg-800.webp';
-  const description = product.summary || product.shortDesc || product.description;
+  const description = product.description || product.summary || product.shortDesc || '';
 
   return (
     <div className="group bg-white rounded-2xl border border-revox-neutral-border overflow-hidden transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1.5 flex flex-col h-full">

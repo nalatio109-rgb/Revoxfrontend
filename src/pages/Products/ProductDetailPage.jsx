@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useOutletContext, useNavigate } from 'react-router-dom';
-import { products, productCategories } from '../../data/productsData';
+import { useProducts } from '../../hooks/useProducts';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Badge } from '../../components/common/Badge';
 import { ColorSwatchSelector } from '../../components/common/ColorSwatchSelector';
@@ -8,15 +8,12 @@ import { ProductCard } from '../../components/common/ProductCard';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
 import { 
-  ShieldCheck, 
-  Droplets, 
   FileText, 
   ArrowRight, 
   PhoneCall, 
-  Download, 
-  CheckCircle2, 
-  Layers,
-  Sparkles
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { companyInfo } from '../../data/companyInfo';
 
@@ -24,16 +21,59 @@ export const ProductDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { onOpenConsultation } = useOutletContext();
+  const { products } = useProducts();
 
   const product = products.find((p) => p.id === id) || products[0];
-  const initialImage = product.imageUrl || product.image || '/images/products/home/revox-vpl-4kg-800.webp';
-  const [selectedImage, setSelectedImage] = useState(initialImage);
+  const fallbackImage = '/images/products/home/revox-vpl-4kg-800.webp';
+  const galleryImages = (() => {
+    if (Array.isArray(product?.images) && product.images.length > 0) {
+      return [...new Set(product.images.map((u) => String(u || '').trim()).filter(Boolean))];
+    }
+    const single = product?.imageUrl || product?.image;
+    return single ? [single] : [fallbackImage];
+  })();
+
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [activeTab, setActiveTab] = useState('description');
   const [selectedColor, setSelectedColor] = useState(null);
 
-  const relatedProducts = products
-    .filter((p) => p.id !== product.id && p.category === product.category)
-    .slice(0, 3);
+  useEffect(() => {
+    setSelectedImageIdx(0);
+  }, [id, product?.id]);
+
+  const safeImageIdx = selectedImageIdx < galleryImages.length ? selectedImageIdx : 0;
+  const selectedImage = galleryImages[safeImageIdx] || fallbackImage;
+
+  const handlePrevImage = () => {
+    setSelectedImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+  };
+
+  const handleNextImage = () => {
+    setSelectedImageIdx((prev) => (prev + 1) % galleryImages.length);
+  };
+
+  if (!product) {
+    return (
+      <div className="py-24 text-center space-y-4">
+        <p className="text-sm font-bold text-revox-dark">Không tìm thấy thông tin sản phẩm.</p>
+        <Link
+          to="/san-pham"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-revox-red text-white text-xs font-bold"
+        >
+          Quay lại danh mục sản phẩm
+        </Link>
+      </div>
+    );
+  }
+
+  const sameCategoryProducts = products.filter(
+    (p) => p.id !== product.id && p.category === product.category
+  );
+  const otherCategoryProducts = products.filter(
+    (p) => p.id !== product.id && p.category !== product.category
+  );
+  const otherProducts = [...sameCategoryProducts, ...otherCategoryProducts].slice(0, 12);
+  const marqueeDuration = Math.max(24, otherProducts.length * 4.5);
 
   const specs = product.specifications || product.specs || {
     capacity: 'Chai 500ml / Can 1L / Can 4L',
@@ -62,9 +102,10 @@ export const ProductDetailPage = () => {
     <div className="animate-fade-in pb-20">
       
       {/* Breadcrumb Header */}
-      <section className="bg-gradient-to-b from-revox-light/60 to-white py-6 border-b border-revox-neutral-border/60">
+      <section className="bg-gradient-to-b from-revox-light/60 to-white py-3.5 border-b border-revox-neutral-border/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb
+            className="mb-0"
             items={[
               { label: 'Sản phẩm', href: '/san-pham' },
               { label: product.categoryName || 'Danh mục', href: `/san-pham?cat=${product.category}` },
@@ -75,7 +116,7 @@ export const ProductDetailPage = () => {
       </section>
 
       {/* Main 2-Column Product Overview */}
-      <section className="py-10 bg-white">
+      <section className="pt-6 pb-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             
@@ -83,14 +124,14 @@ export const ProductDetailPage = () => {
             <div className="lg:col-span-6 space-y-4">
               <Reveal variant="fade-right" duration={800}>
                 {/* Main Featured Image */}
-                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-revox-light border border-revox-neutral-border shadow-card p-6 flex items-center justify-center">
+                <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-revox-light border border-revox-neutral-border shadow-card p-6 flex items-center justify-center group">
                   <img
                     src={selectedImage}
                     alt={product.name}
                     className="w-full h-full object-contain transition-all duration-300"
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = '/images/products/home/revox-vpl-4kg-800.webp';
+                      e.target.src = fallbackImage;
                     }}
                   />
                   {product.code && (
@@ -100,19 +141,67 @@ export const ProductDetailPage = () => {
                       </span>
                     </div>
                   )}
+
+                  {galleryImages.length > 1 && (
+                    <>
+                      <span className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold">
+                        {safeImageIdx + 1} / {galleryImages.length}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={handlePrevImage}
+                        aria-label="Ảnh trước"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-revox-red hover:text-white text-revox-dark border border-revox-neutral-border shadow-md flex items-center justify-center transition cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleNextImage}
+                        aria-label="Ảnh tiếp theo"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-revox-red hover:text-white text-revox-dark border border-revox-neutral-border shadow-md flex items-center justify-center transition cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
                 </div>
 
-                {/* Surface Compatibility Note */}
-                <div className="p-4 mt-4 rounded-2xl bg-revox-light border border-revox-neutral-border text-xs text-revox-dark space-y-1">
-                  <span className="font-bold text-revox-red flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5" />
-                    Bề mặt ứng dụng:
-                  </span>
-                  <p className="text-revox-neutral-dark">{product.surfaceType}</p>
-                </div>
+                {/* Multi-Image Thumbnail Strip */}
+                {galleryImages.length > 1 && (
+                  <div className="flex items-center gap-2.5 mt-3 overflow-x-auto pb-1 no-scrollbar">
+                    {galleryImages.map((imgUrl, idx) => {
+                      const isCurrent = idx === safeImageIdx;
+                      return (
+                        <button
+                          key={`${idx}-${imgUrl.slice(0, 32)}`}
+                          type="button"
+                          onClick={() => setSelectedImageIdx(idx)}
+                          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1.5 bg-revox-light border transition-all shrink-0 cursor-pointer overflow-hidden ${
+                            isCurrent
+                              ? 'border-revox-red ring-2 ring-red-100 shadow-sm'
+                              : 'border-revox-neutral-border hover:border-revox-dark/40 opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`${product.name} - ảnh ${idx + 1}`}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = fallbackImage;
+                            }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-                {/* Color Swatch Selector for leather paints */}
-                {product.category === 'leather' && (
+                {/* Color Swatch Selector for leather & plastic paints */}
+                {(product.category === 'leather' || product.category === 'plastic') && (
                   <div className="pt-4">
                     <ColorSwatchSelector
                       onSelectColor={(color) => setSelectedColor(color)}
@@ -183,20 +272,6 @@ export const ProductDetailPage = () => {
                     <PhoneCall className="w-4 h-4 text-revox-red" />
                     <span>{companyInfo.hotline}</span>
                   </a>
-                </div>
-              </Reveal>
-
-              {/* Safety & Quality Box */}
-              <Reveal variant="fade" delay={400}>
-                <div className="p-4 rounded-2xl bg-revox-light/50 border border-revox-neutral-border grid grid-cols-2 gap-3 text-xs">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-green-600 shrink-0" />
-                    <span className="text-revox-dark">Bảo toàn vân nguyên bản</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Droplets className="w-4 h-4 text-revox-red shrink-0" />
-                    <span className="text-revox-dark">Không mùi dung môi</span>
-                  </div>
                 </div>
               </Reveal>
 
@@ -298,24 +373,62 @@ export const ProductDetailPage = () => {
         </div>
       </section>
 
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <section className="py-16 bg-white">
+      {/* Other Products Continuous Horizontal Marquee */}
+      {otherProducts.length > 0 && (
+        <section className="py-16 bg-white border-t border-revox-neutral-border/60 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal variant="fade-up">
-              <h3 className="text-2xl font-bold text-revox-dark mb-8">
-                Sản Phẩm Cùng Nhóm Khuyên Dùng
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                  <Badge variant="primary" className="mb-2">
+                    KHÁM PHÁ THÊM
+                  </Badge>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-revox-dark tracking-tight">
+                    Những Sản Phẩm Khác
+                  </h3>
+                  <p className="text-xs sm:text-sm text-revox-neutral-dark mt-1">
+                    Các dòng sơn và vật tư phục hồi nội thất ô tô khác trong hệ sinh thái REVOX.
+                  </p>
+                </div>
+
+                <Link
+                  to="/san-pham"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-revox-dark bg-revox-light hover:bg-revox-red hover:text-white border border-revox-neutral-border transition-all duration-300 shrink-0 self-start sm:self-auto group"
+                >
+                  <span>Xem tất cả sản phẩm</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
             </Reveal>
-            <StaggerContainer staggerDelay={120} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedProducts.map((rel) => (
-                <ProductCard
-                  key={rel.id}
-                  product={rel}
-                  onOpenQuote={() => onOpenConsultation(rel)}
-                />
-              ))}
-            </StaggerContainer>
+
+            <div className="revox-marquee-viewport relative overflow-hidden py-2 -mx-2 px-2">
+              {/* Subtle left & right edge fades */}
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 bg-gradient-to-r from-white via-white/75 to-transparent z-10" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 bg-gradient-to-l from-white via-white/75 to-transparent z-10" />
+
+              <div
+                key={product.id}
+                className="revox-marquee-track"
+                style={{ '--marquee-duration': `${marqueeDuration}s` }}
+              >
+                {[0, 1].map((dupIndex) => (
+                  <div
+                    key={dupIndex}
+                    aria-hidden={dupIndex === 1}
+                    className="flex items-stretch gap-6 pr-6 shrink-0"
+                  >
+                    {otherProducts.map((item) => (
+                      <div key={`${dupIndex}-${item.id}`} className="w-[270px] sm:w-[295px] shrink-0">
+                        <ProductCard
+                          product={item}
+                          onOpenQuote={() => onOpenConsultation(item)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}

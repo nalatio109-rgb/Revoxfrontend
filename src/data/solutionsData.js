@@ -76,7 +76,7 @@ export const solutionsData = [
     number: "03",
     title: "Phân phối sơn & vật tư",
     subtitle: "Cung cấp đầy đủ sơn da, sơn nhựa, phụ gia và vật tư phục hồi",
-    tagline: "Nguồn vật tư chuẩn kỹ thuật, danh mục 47+ mã sản phẩm đồng bộ",
+    tagline: "Nguồn vật tư chuẩn kỹ thuật, danh mục 36+ mã sản phẩm đồng bộ",
     shortDesc: "Cách xác định nhóm sản phẩm, bề mặt thi công và tài liệu cần kiểm tra trước khi chọn vật tư chuẩn xác cho xưởng.",
     image: "/images/solutions/supplies-distribution.jpg",
     benefits: [

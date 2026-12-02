@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
-import { oemColorSwatches } from '../../data/productsData';
 import { Check, Sparkles } from 'lucide-react';
 
+const basicColorSwatches = [
+  { code: 'RV-01', name: 'Đen', hex: '#1C1C1E', isDark: true },
+  { code: 'RV-02', name: 'Trắng', hex: '#FFFFFF', isDark: false },
+  { code: 'RV-03', name: 'Xanh dương', hex: '#1D549F', isDark: true },
+  { code: 'RV-04', name: 'Vàng', hex: '#EAC823', isDark: false },
+  { code: 'RV-05', name: 'Đỏ', hex: '#BC2328', isDark: true },
+  { code: 'RV-06', name: 'Lục', hex: '#1E6F43', isDark: true },
+  { code: 'RV-07', name: 'Nâu', hex: '#6F4C38', isDark: true },
+  { code: 'RV-08', name: 'Đỏ đô', hex: '#5C2232', isDark: true },
+  { code: 'RV-09', name: 'Be', hex: '#D5C0A0', isDark: false }
+];
+
 export const ColorSwatchSelector = ({ onSelectColor, selectedCode }) => {
-  const [activeCode, setActiveCode] = useState(selectedCode || oemColorSwatches[0].code);
-  const activeColor = oemColorSwatches.find(c => c.code === activeCode) || oemColorSwatches[0];
+  const [activeCode, setActiveCode] = useState(selectedCode || basicColorSwatches[0].code);
+  const activeColor = basicColorSwatches.find((c) => c.code === activeCode) || basicColorSwatches[0];
 
   const handleSelect = (color) => {
     setActiveCode(color.code);
@@ -12,53 +23,49 @@ export const ColorSwatchSelector = ({ onSelectColor, selectedCode }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-revox-neutral-border shadow-card">
-      <div className="flex items-center justify-between mb-4">
+    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-revox-neutral-border shadow-card">
+      <div className="flex items-center justify-between gap-2 mb-4">
         <div>
-          <h4 className="font-bold text-revox-dark flex items-center gap-2">
+          <h4 className="font-bold text-revox-dark flex items-center gap-2 text-sm sm:text-base">
             <Sparkles className="w-4 h-4 text-revox-red" />
-            Bảng Mã Màu Da Ô Tô OEM REVOX
+            <span>9 Màu Cơ Bản REVOX</span>
           </h4>
           <p className="text-xs text-revox-neutral-dark mt-0.5">
-            Pha màu chính xác 100% theo mã nội thất của từng hãng xe
+            Hệ màu gốc tiêu chuẩn, dễ dàng pha phối chuẩn theo mọi mã màu nội thất ô tô
           </p>
         </div>
-        <div className="text-right">
-          <span className="text-xs font-semibold text-revox-red bg-revox-red-light px-2.5 py-1 rounded-full">
-            {activeColor.brand}
-          </span>
-        </div>
+        <span className="text-[11px] font-bold text-revox-red bg-revox-red-light px-2.5 py-1 rounded-full shrink-0">
+          9 màu gốc
+        </span>
       </div>
 
-      {/* Swatches Grid */}
-      <div className="grid grid-cols-4 sm:grid-cols-6 gap-3 mb-4">
-        {oemColorSwatches.map((color) => {
+      {/* 9 Basic Color Swatches */}
+      <div className="grid grid-cols-3 sm:grid-cols-9 gap-2 mb-4">
+        {basicColorSwatches.map((color) => {
           const isSelected = color.code === activeCode;
           return (
             <button
               key={color.code}
               type="button"
               onClick={() => handleSelect(color)}
-              className={`group flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-200 border ${
-                isSelected 
-                  ? 'border-revox-red bg-revox-red-light/40 shadow-sm scale-105' 
+              className={`group flex flex-col items-center gap-1.5 p-1.5 rounded-xl transition-all duration-200 border cursor-pointer ${
+                isSelected
+                  ? 'border-revox-red bg-revox-red-light/40 shadow-sm'
                   : 'border-transparent hover:border-revox-neutral-border hover:bg-revox-light'
               }`}
             >
               <div
-                className="w-10 h-10 rounded-full shadow-inner relative flex items-center justify-center transition-transform group-hover:scale-105 border border-black/10"
+                className="w-full h-9 rounded-lg shadow-sm relative flex items-center justify-center transition-transform group-hover:scale-[1.04] border border-black/15"
                 style={{ backgroundColor: color.hex }}
               >
                 {isSelected && (
-                  <Check className={`w-4 h-4 ${
-                    ['#151516', '#3A2B25', '#6D1B27', '#5C5F63'].includes(color.hex)
-                      ? 'text-white'
-                      : 'text-revox-dark'
-                  }`} />
+                  <Check
+                    className={`w-4 h-4 ${color.isDark ? 'text-white' : 'text-revox-dark'}`}
+                  />
                 )}
               </div>
-              <span className="text-[11px] font-medium text-revox-dark text-center line-clamp-1 w-full">
-                {color.name.split(' ')[1] || color.name}
+              <span className="text-[11px] font-semibold text-revox-dark text-center leading-tight">
+                {color.name}
               </span>
             </button>
           );
@@ -66,24 +73,25 @@ export const ColorSwatchSelector = ({ onSelectColor, selectedCode }) => {
       </div>
 
       {/* Selected Color Info Card */}
-      <div className="p-3.5 bg-revox-light rounded-xl flex items-center justify-between border border-revox-neutral-border/60">
+      <div className="p-3 bg-revox-light rounded-xl flex items-center justify-between gap-3 border border-revox-neutral-border/60">
         <div className="flex items-center gap-3">
           <div
-            className="w-8 h-8 rounded-lg shadow-sm border border-black/15"
+            className="w-8 h-8 rounded-lg shadow-sm border border-black/15 shrink-0"
             style={{ backgroundColor: activeColor.hex }}
           />
           <div>
-            <div className="text-sm font-bold text-revox-dark">{activeColor.name}</div>
-            <div className="text-xs text-revox-neutral-dark">
-              Mã: <code className="font-mono font-semibold text-revox-dark">{activeColor.code}</code> · Hãng: {activeColor.brand}
+            <div className="text-xs sm:text-sm font-bold text-revox-dark">
+              Màu đang chọn: <span className="text-revox-red">{activeColor.name}</span>
+            </div>
+            <div className="text-[11px] text-revox-neutral-dark">
+              Mã hệ thống: <code className="font-mono font-semibold text-revox-dark">{activeColor.code}</code>
             </div>
           </div>
         </div>
-        <div className="text-xs font-semibold text-revox-dark">
-          Độ chính xác <span className="text-revox-red">100% OEM</span>
+        <div className="text-[11px] font-semibold text-revox-dark text-right shrink-0">
+          Pha chuẩn <span className="text-revox-red font-bold">100% OEM</span>
         </div>
       </div>
     </div>
   );
 };
-

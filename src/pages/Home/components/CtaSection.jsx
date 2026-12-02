@@ -96,7 +96,7 @@ export const CtaSection = ({ onOpenConsultation }) => {
                     to="/san-pham"
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-xs font-bold text-revox-dark bg-white hover:bg-revox-light transition-colors"
                   >
-                    <span>Xem danh mục 47 sản phẩm</span>
+                    <span>Xem danh mục 36 sản phẩm</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

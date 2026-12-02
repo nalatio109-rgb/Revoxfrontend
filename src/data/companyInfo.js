@@ -20,7 +20,7 @@ export const companyInfo = {
   },
   copyright: "© 2026 REVOX Việt Nam · Đà Nẵng",
   stats: [
-    { value: "47+", label: "Mã sản phẩm chuyên dụng", desc: "Đầy đủ từ tẩy rửa, bả vá, tăng bám, sơn màu đến phủ mờ bảo vệ" },
+    { value: "36+", label: "Mã sản phẩm chuyên dụng", desc: "Đầy đủ từ tẩy rửa, bả vá, tăng bám, sơn màu đến phủ mờ bảo vệ" },
     { value: "5+", label: "Giải pháp toàn diện", desc: "Dịch vụ sơn nội thất cho Garage, phân phối vật tư, đào tạo 3 tháng & đổi màu" },
     { value: "100%", label: "Chuẩn vật liệu ô tô", desc: "Hệ sơn da gốc nước & sơn nhựa chuyên dụng bền bỉ, an toàn" },
     { value: "24/7", label: "Đồng hành kỹ thuật", desc: "Hỗ trợ trực tiếp qua điện thoại, video và quy trình hướng dẫn thực tế" }

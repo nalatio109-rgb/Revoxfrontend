@@ -1,28 +1,20 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useSearchParams, useOutletContext, Link } from 'react-router-dom';
-import { Search, Filter, Sparkles, Droplets, ShieldCheck, ArrowRight, RotateCcw } from 'lucide-react';
+import { Search, Sparkles, Droplets, ShieldCheck, ArrowRight, RotateCcw } from 'lucide-react';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Badge } from '../../components/common/Badge';
 import { ProductCard } from '../../components/common/ProductCard';
-import { products, productCategories } from '../../data/productsData';
+import { useProducts } from '../../hooks/useProducts';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 
 export const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { onOpenConsultation } = useOutletContext();
   const catalogTopRef = useRef(null);
+  const { products, categories: productCategories } = useProducts();
 
   const currentCategory = searchParams.get('cat') || 'all';
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSurface, setSelectedSurface] = useState('all');
-
-  const surfaces = [
-    { id: 'all', label: 'Tất cả loại bề mặt' },
-    { id: 'da', label: 'Bề mặt Da' },
-    { id: 'nhua', label: 'Bề mặt Nhựa (PP, POM, ABS)' },
-    { id: 'ni', label: 'Bề mặt Nỉ' },
-    { id: 'cham-soc', label: 'Làm sạch & Chăm sóc' }
-  ];
 
   const handleCategoryChange = (catId) => {
     if (catId === 'all') {
@@ -54,32 +46,21 @@ export const ProductsPage = () => {
 
       const matchSearch = !q || name.includes(q) || code.includes(q) || desc.includes(q) || surface.includes(q);
 
-      let matchSurface = true;
-      if (selectedSurface === 'da') {
-        matchSurface = product.category === 'leather' || surface.includes('da');
-      } else if (selectedSurface === 'nhua') {
-        matchSurface = product.category === 'plastic' || surface.includes('nhựa');
-      } else if (selectedSurface === 'ni') {
-        matchSurface = product.category === 'felt' || surface.includes('nỉ');
-      } else if (selectedSurface === 'cham-soc') {
-        matchSurface = product.category === 'care' || desc.includes('làm sạch') || desc.includes('chăm sóc');
-      }
-
-      return matchCat && matchSearch && matchSurface;
+      return matchCat && matchSearch;
     });
-  }, [currentCategory, searchQuery, selectedSurface]);
+  }, [products, currentCategory, searchQuery]);
 
   return (
     <div className="animate-fade-in pb-20">
       
       {/* 1. Page Hero */}
-      <section className="bg-gradient-to-b from-revox-light/70 to-white py-10 sm:py-14 border-b border-revox-neutral-border/60">
+      <section className="bg-gradient-to-b from-revox-light/70 to-white py-10 sm:py-14 border-b border-revox-neutral-border/60 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Breadcrumb items={[{ label: 'Sản phẩm' }]} />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-2">
             {/* Left Column: Title, Description & Quick Highlights */}
-            <Reveal variant="fade-right" className="lg:col-span-6 space-y-5">
+            <Reveal variant="fade-left" duration={850} className="lg:col-span-6 space-y-5">
               <div>
                 <Badge variant="primary" className="mb-3">
                   REVOX CATALOGUE
@@ -89,7 +70,7 @@ export const ProductsPage = () => {
                   <span className="block text-revox-red mt-1.5 sm:mt-2.5">phục hồi nội thất</span>
                 </h1>
                 <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
-                  Danh mục 47 sản phẩm chuyên dụng cho da, nhựa và nỉ nội thất ô tô: từ dung dịch làm sạch dịu nhẹ, keo bả vá nứt, lót tăng bám tới hệ sơn màu và lớp phủ mờ bảo vệ hoàn thiện.
+                  Danh mục 36 sản phẩm chuyên dụng cho da, nhựa và nỉ nội thất ô tô: từ dung dịch làm sạch dịu nhẹ, keo bả vá nứt, lót tăng bám tới hệ sơn màu và lớp phủ mờ bảo vệ hoàn thiện.
                 </p>
               </div>
 
@@ -97,7 +78,7 @@ export const ProductsPage = () => {
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-revox-neutral-border shadow-sm text-xs font-semibold text-revox-dark">
                   <Sparkles className="w-4 h-4 text-revox-red" />
-                  <span>47+ mã chuẩn OEM</span>
+                  <span>36 mã chuẩn OEM</span>
                 </div>
                 <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-revox-neutral-border shadow-sm text-xs font-semibold text-revox-dark">
                   <Droplets className="w-4 h-4 text-revox-red" />
@@ -111,7 +92,7 @@ export const ProductsPage = () => {
             </Reveal>
 
             {/* Right Column: Visual Showcase of REVOX Product Ecosystem */}
-            <Reveal variant="fade-left" delay={120} className="lg:col-span-6">
+            <Reveal variant="fade-right" delay={100} duration={850} className="lg:col-span-6">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border border-revox-neutral-border bg-revox-dark aspect-[16/10] group">
                 <img
                   src="/images/solutions/supplies-distribution.jpg"
@@ -120,16 +101,8 @@ export const ProductsPage = () => {
                 />
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
 
-                {/* Bottom Quick Info Strip */}
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
-                  <div className="bg-black/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-white">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-red-400">
-                      Hệ vật tư đồng bộ
-                    </span>
-                    <span className="block text-xs sm:text-sm font-bold">
-                      Sơn nhựa VPL · Sơn da DL-1 · Lót LPP/LPOM
-                    </span>
-                  </div>
+                {/* Bottom Quick CTA */}
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-end">
                   <button
                     type="button"
                     onClick={() => onOpenConsultation && onOpenConsultation()}
@@ -175,7 +148,7 @@ export const ProductsPage = () => {
             <div className="bg-revox-light p-4 rounded-2xl border border-revox-neutral-border mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
               
               {/* Search Input */}
-              <div className="relative w-full md:w-96">
+              <div className="relative w-full md:max-w-md">
                 <Search className="w-4 h-4 text-revox-neutral-dark absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -186,36 +159,14 @@ export const ProductsPage = () => {
                 />
               </div>
 
-              {/* Surface Filter */}
-              <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto no-scrollbar">
-                <Filter className="w-4 h-4 text-revox-red shrink-0 hidden sm:block" />
-                <span className="text-xs font-bold text-revox-dark shrink-0 hidden sm:block">Lọc bề mặt:</span>
-                <div className="flex items-center gap-1.5">
-                  {surfaces.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => setSelectedSurface(s.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                        selectedSurface === s.id
-                          ? 'bg-revox-dark text-white'
-                          : 'bg-white text-revox-neutral-dark hover:text-revox-dark border border-revox-neutral-border'
-                      }`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Results count & reset */}
               <div className="text-xs text-revox-neutral-dark flex items-center justify-between w-full md:w-auto gap-3">
                 <span>Hiển thị <strong>{filteredProducts.length}</strong> sản phẩm</span>
-                {(searchQuery || selectedSurface !== 'all' || currentCategory !== 'all') && (
+                {(searchQuery || currentCategory !== 'all') && (
                   <button
                     type="button"
                     onClick={() => {
                       setSearchQuery('');
-                      setSelectedSurface('all');
                       handleCategoryChange('all');
                     }}
                     className="flex items-center gap-1 text-revox-red hover:underline font-semibold"
@@ -232,7 +183,7 @@ export const ProductsPage = () => {
           {/* 4. Products Grid */}
           {filteredProducts.length > 0 ? (
             <StaggerContainer
-              key={`${currentCategory}-${selectedSurface}`}
+              key={currentCategory}
               staggerDelay={60}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
             >
@@ -249,9 +200,13 @@ export const ProductsPage = () => {
               <div className="w-12 h-12 rounded-full bg-white text-revox-red flex items-center justify-center mx-auto shadow-sm">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-revox-dark">Không tìm thấy sản phẩm phù hợp</h3>
+              <h3 className="font-bold text-lg text-revox-dark">
+                {products.length === 0 ? 'Danh mục sản phẩm đang được cập nhật' : 'Không tìm thấy sản phẩm phù hợp'}
+              </h3>
               <p className="text-xs text-revox-neutral-dark max-w-md mx-auto">
-                Quý khách vui lòng thử tìm kiếm bằng mã code hoặc liên hệ hotline 079 539 7519 để được hỗ trợ.
+                {products.length === 0
+                  ? 'Hiện chưa có sản phẩm nào được đăng tải. Vui lòng thêm sản phẩm trong trang Quản trị (/admin) hoặc liên hệ hotline 079 539 7519.'
+                  : 'Quý khách vui lòng thử tìm kiếm bằng mã code hoặc liên hệ hotline 079 539 7519 để được hỗ trợ.'}
               </p>
             </div>
           )}

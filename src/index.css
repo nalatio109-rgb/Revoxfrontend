@@ -134,3 +134,24 @@
   animation: heroProgressBar 5s linear forwards;
   transform-origin: left;
 }
+
+/* Seamless Infinite Horizontal Product Marquee */
+@keyframes revoxProductMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.revox-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: revoxProductMarquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.revox-marquee-viewport:hover .revox-marquee-track {
+  animation-play-state: paused;
+}
