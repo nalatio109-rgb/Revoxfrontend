@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Leaf, Clock } from 'lucide-react';
+import { ShieldCheck, Leaf, Clock, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Diamond faceted icon matching the diamond badge
@@ -28,8 +28,27 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
 
   const slideDurationMs = 5500; // 5.5s per slide
+
+  // Detect mobile viewport (< 768px): keep only Slide 0 on mobile, keep both slides on desktop
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handleChange = (e) => {
+      setIsMobile(e.matches);
+      if (e.matches) {
+        setCurrentSlide(0);
+        setPrevSlide(null);
+        setIsAnimating(false);
+      }
+    };
+    handleChange(mq);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   // Trigger initial entrance animation on mount
   useEffect(() => {
@@ -48,7 +67,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
   // Forward transition strictly to the left (never rewinds backwards)
   const nextSlide = () => {
-    if (isAnimating) return;
+    if (isMobile || isAnimating) return;
     setPrevSlide(currentSlide);
     setCurrentSlide((prev) => (prev + 1) % 2);
     setIsAnimating(true);
@@ -64,22 +83,23 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
     return () => clearTimeout(timer);
   }, [isAnimating]);
 
-  // Continuous auto-play (pauses on user hover OR when tab is in background)
+  // Continuous auto-play (desktop only; pauses on user hover OR when tab is in background)
   useEffect(() => {
-    if (isHovered || isTabHidden) return;
+    if (isMobile || isHovered || isTabHidden) return;
     const timer = setInterval(() => {
       nextSlide();
     }, slideDurationMs);
 
     return () => clearInterval(timer);
-  }, [currentSlide, isAnimating, isHovered, isTabHidden]);
+  }, [isMobile, currentSlide, isAnimating, isHovered, isTabHidden]);
 
   const handleTouchStart = (e) => {
+    if (isMobile) return;
     setTouchStartX(e.touches[0].clientX);
   };
 
   const handleTouchEnd = (e) => {
-    if (touchStartX === null || isAnimating) return;
+    if (isMobile || touchStartX === null || isAnimating) return;
     const touchEndX = e.changedTouches[0].clientX;
     const diff = touchStartX - touchEndX;
     if (Math.abs(diff) > 50) {
@@ -108,7 +128,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
   // SLIDE 0: Front Cockpit (Text on Left, Car on Right)
   // -------------------------------------------------------------
   const renderSlide0 = (isActive) => (
-    <div className="w-full h-full relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
+    <div className="w-full h-full relative flex items-center min-h-[100svh] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
       {/* Background Image & Vignettes */}
       <div className="absolute inset-0 z-0">
         <div
@@ -128,13 +148,13 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
       </div>
 
       {/* Slide 0 Content (Left-Aligned in Grid) */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-24">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-24 sm:pt-36 lg:pt-40 pb-12 sm:pb-20 lg:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 w-full">
           <div className="md:col-span-8 lg:col-span-7 xl:col-span-6 text-left">
             
-            {/* Top Category Tag with Motion */}
+            {/* Top Category Tag with Motion (Desktop only) */}
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
+              className={`hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
                 isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
               }`}
             >
@@ -147,7 +167,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
             {/* Main Title with Cascading Kinetic Motion */}
             <h1 className="relative font-black tracking-tight leading-[1.06] sm:leading-[1.02] font-heading">
               <span
-                className={`block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight transition-all duration-700 delay-100 ease-out ${
+                className={`block text-[36px] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight transition-all duration-700 delay-100 ease-out ${
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
                 }`}
               >
@@ -158,7 +178,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
                 }`}
               >
-                <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)]">
+                <span className="block text-[36px] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)]">
                   Ô TÔ REVOX
                 </span>
                 <div className="absolute -left-16 sm:-left-24 -bottom-2 w-[140%] sm:w-[155%] h-8 pointer-events-none overflow-visible opacity-60">
@@ -183,31 +203,39 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
             {/* Subheading with Motion */}
             <div
-              className={`mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-all duration-700 delay-300 ease-out ${
+              className={`mt-3 sm:mt-6 text-[13px] sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-[270px] sm:max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-all duration-700 delay-300 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
-              <p className="text-white/95 font-medium">
-                Phục hồi, đổi màu da Nappa và đặc trị chảy dính nhựa táp-lô.
+              {/* Short crisp copy on Mobile only */}
+              <p className="sm:hidden text-white/90 font-medium">
+                Phục hồi &amp; đổi màu da, nhựa nội thất chuẩn OEM.
               </p>
-              <p className="text-gray-400 mt-1">
-                Công nghệ sơn gốc nước chuyên biệt, bền bỉ chuẩn OEM.
-              </p>
+
+              {/* Full copy on Desktop (unchanged) */}
+              <div className="hidden sm:block">
+                <p className="text-white/95 font-medium">
+                  Phục hồi, đổi màu da Nappa và đặc trị chảy dính nhựa táp-lô.
+                </p>
+                <p className="text-gray-400 mt-1">
+                  Công nghệ sơn gốc nước chuyên biệt, bền bỉ chuẩn OEM.
+                </p>
+              </div>
             </div>
 
             {/* Action Buttons with Motion */}
             <div
-              className={`mt-8 sm:mt-9 flex flex-wrap items-center gap-3.5 sm:gap-4 transition-all duration-700 delay-450 ease-out ${
+              className={`mt-5 sm:mt-9 flex flex-wrap items-center gap-2.5 sm:gap-4 transition-all duration-700 delay-450 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
               <button
                 type="button"
                 onClick={handleScrollToProducts}
-                className="group relative inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-[#D71920] via-[#E51D24] to-[#FF2E3F] text-white font-bold text-sm sm:text-base border border-white/20 shadow-[0_0_28px_rgba(229,29,36,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:shadow-[0_0_40px_rgba(229,29,36,0.9)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
+                className="group relative inline-flex items-center gap-1.5 sm:gap-2.5 px-4 sm:px-8 py-2.5 sm:py-4 rounded-full bg-gradient-to-r from-[#D71920] via-[#E51D24] to-[#FF2E3F] text-white font-bold text-[12px] sm:text-base border border-white/20 shadow-[0_0_28px_rgba(229,29,36,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:shadow-[0_0_40px_rgba(229,29,36,0.9)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
               >
                 <span>Xem nhóm sơn</span>
-                <span className="text-base sm:text-lg transition-transform duration-300 group-hover:translate-x-1.5">
+                <span className="text-sm sm:text-lg transition-transform duration-300 group-hover:translate-x-1.5">
                   →
                 </span>
               </button>
@@ -215,7 +243,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               <button
                 type="button"
                 onClick={handleScrollToWhyRecolor}
-                className="inline-flex items-center px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/25 hover:border-white/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
+                className="inline-flex items-center px-4 sm:px-7 py-2.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-[12px] sm:text-base border border-white/25 hover:border-white/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
               >
                 <span>Vì sao nên đổi màu?</span>
               </button>
@@ -223,20 +251,20 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
             {/* 3 Features Row with Motion */}
             <div
-              className={`mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full max-w-2xl transition-all duration-700 delay-600 ease-out ${
+              className={`mt-6 sm:mt-12 pt-4 sm:pt-8 border-t border-white/15 w-full sm:max-w-2xl transition-all duration-700 delay-600 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-6 sm:gap-7 md:gap-9">
-                <div className="flex items-center gap-3">
-                  <div className="text-white flex-shrink-0">
-                    <ShieldCheck className="w-6 h-6 text-white stroke-[2]" />
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-nowrap sm:items-center sm:gap-7 md:gap-9">
+                <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white/[0.06] sm:bg-transparent border border-white/10 sm:border-0 backdrop-blur-sm sm:backdrop-blur-none">
+                  <div className="text-red-400 sm:text-white flex-shrink-0">
+                    <ShieldCheck className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2]" />
                   </div>
                   <div>
-                    <div className="text-sm sm:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[11px] sm:text-[15px] font-bold text-white tracking-wide leading-tight sm:whitespace-nowrap">
                       Bám dính tốt
                     </div>
-                    <div className="text-xs sm:text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="hidden sm:block text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       Độ bền cao
                     </div>
                   </div>
@@ -244,15 +272,15 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
                 <div className="hidden sm:block h-8 sm:h-9 w-[1px] bg-white/20 flex-shrink-0" />
 
-                <div className="flex items-center gap-3">
-                  <div className="text-white flex-shrink-0">
-                    <DiamondFacetedIcon className="w-6 h-6 text-white" />
+                <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white/[0.06] sm:bg-transparent border border-white/10 sm:border-0 backdrop-blur-sm sm:backdrop-blur-none">
+                  <div className="text-red-400 sm:text-white flex-shrink-0">
+                    <DiamondFacetedIcon className="w-4 h-4 sm:w-6 sm:h-6" />
                   </div>
                   <div>
-                    <div className="text-sm sm:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[11px] sm:text-[15px] font-bold text-white tracking-wide leading-tight sm:whitespace-nowrap">
                       Màu sắc chân thực
                     </div>
-                    <div className="text-xs sm:text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="hidden sm:block text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       Tự nhiên như mới
                     </div>
                   </div>
@@ -260,15 +288,15 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
                 <div className="hidden sm:block h-8 sm:h-9 w-[1px] bg-white/20 flex-shrink-0" />
 
-                <div className="flex items-center gap-3">
-                  <div className="text-white flex-shrink-0">
-                    <Leaf className="w-6 h-6 text-white stroke-[2]" />
+                <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 py-2.5 sm:p-0 rounded-xl sm:rounded-none bg-white/[0.06] sm:bg-transparent border border-white/10 sm:border-0 backdrop-blur-sm sm:backdrop-blur-none">
+                  <div className="text-red-400 sm:text-white flex-shrink-0">
+                    <Leaf className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2]" />
                   </div>
                   <div>
-                    <div className="text-sm sm:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[11px] sm:text-[15px] font-bold text-white tracking-wide leading-tight sm:whitespace-nowrap">
                       An toàn
                     </div>
-                    <div className="text-xs sm:text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="hidden sm:block text-[13px] text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       Không độc hại
                     </div>
                   </div>
@@ -285,7 +313,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
   // SLIDE 1: Rear Luxury Cabin (Car on Left, Text on Right)
   // -------------------------------------------------------------
   const renderSlide1 = (isActive) => (
-    <div className="w-full h-full relative flex items-center min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
+    <div className="w-full h-full relative flex items-center min-h-[640px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen overflow-hidden">
       {/* Background Image & Vignettes */}
       <div className="absolute inset-0 z-0">
         <div
@@ -305,7 +333,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
       </div>
 
       {/* Slide 1 Content (Anchored to the RIGHT column, Right-Aligned) */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 sm:pt-36 lg:pt-40 pb-20 lg:pb-24">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-24 sm:pt-36 lg:pt-40 pb-14 sm:pb-20 lg:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-12 w-full">
           {/* Spacer on the left */}
           <div className="hidden md:block md:col-span-4 lg:col-span-4 xl:col-span-5 pointer-events-none" aria-hidden="true" />
@@ -313,9 +341,9 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
           {/* Right column: Content strictly anchored to the right half and RIGHT-ALIGNED */}
           <div className="md:col-span-8 lg:col-span-8 xl:col-span-7 flex flex-col items-end text-right ml-auto w-full">
             
-            {/* Top Category Tag with Motion */}
+            {/* Top Category Tag with Motion (Desktop only) */}
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
+              className={`hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/30 backdrop-blur-md mb-4 sm:mb-5 transition-all duration-700 ease-out ${
                 isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'
               }`}
             >
@@ -328,14 +356,14 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
             {/* Main Title with Motion */}
             <h1 className="font-black tracking-tight leading-[1.12] sm:leading-[1.16] font-heading text-right w-full">
               <span
-                className={`block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight whitespace-nowrap transition-all duration-700 delay-100 ease-out ${
+                className={`block text-[22px] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight whitespace-nowrap transition-all duration-700 delay-100 ease-out ${
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
                 }`}
               >
                 ĐÁNH THỨC
               </span>
               <span
-                className={`block text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)] whitespace-nowrap mt-1 sm:mt-2 transition-all duration-700 delay-200 ease-out ${
+                className={`block text-[22px] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-[#E51D24] tracking-tight drop-shadow-[0_0_28px_rgba(229,29,36,0.6)] whitespace-nowrap mt-0.5 sm:mt-2 transition-all duration-700 delay-200 ease-out ${
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'
                 }`}
               >
@@ -345,7 +373,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
             {/* Subheading with Motion */}
             <div
-              className={`mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] text-right transition-all duration-700 delay-300 ease-out ${
+              className={`mt-3 sm:mt-6 text-[12.5px] sm:text-base lg:text-[17px] text-gray-200 font-normal leading-relaxed max-w-[290px] sm:max-w-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] text-right transition-all duration-700 delay-300 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
@@ -359,16 +387,16 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
             {/* Action Buttons with Motion */}
             <div
-              className={`mt-8 sm:mt-9 flex flex-wrap items-center justify-end gap-3.5 sm:gap-4 w-full transition-all duration-700 delay-450 ease-out ${
+              className={`mt-5 sm:mt-9 flex flex-wrap items-center justify-end gap-2.5 sm:gap-4 w-full transition-all duration-700 delay-450 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
               <Link
                 to="/giai-phap"
-                className="group relative inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-[#D71920] via-[#E51D24] to-[#FF2E3F] text-white font-bold text-sm sm:text-base border border-white/20 shadow-[0_0_28px_rgba(229,29,36,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:shadow-[0_0_40px_rgba(229,29,36,0.9)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
+                className="group relative inline-flex items-center gap-1.5 sm:gap-2.5 px-4 sm:px-8 py-2.5 sm:py-4 rounded-full bg-gradient-to-r from-[#D71920] via-[#E51D24] to-[#FF2E3F] text-white font-bold text-[12px] sm:text-base border border-white/20 shadow-[0_0_28px_rgba(229,29,36,0.6),inset_0_1px_1px_rgba(255,255,255,0.35)] hover:shadow-[0_0_40px_rgba(229,29,36,0.9)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
               >
                 <span>Khám phá dịch vụ</span>
-                <span className="text-base sm:text-lg transition-transform duration-300 group-hover:translate-x-1.5">
+                <span className="text-sm sm:text-lg transition-transform duration-300 group-hover:translate-x-1.5">
                   →
                 </span>
               </Link>
@@ -376,7 +404,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
               <button
                 type="button"
                 onClick={() => onOpenConsultation && onOpenConsultation('Tư vấn phục hồi và làm mới nội thất ô tô')}
-                className="inline-flex items-center px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/25 hover:border-white/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
+                className="inline-flex items-center px-4 sm:px-7 py-2.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-[12px] sm:text-base border border-white/25 hover:border-white/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
               >
                 <span>Liên hệ ngay</span>
               </button>
@@ -384,20 +412,20 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
             {/* 3 Features Row with Motion */}
             <div
-              className={`mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/15 w-full transition-all duration-700 delay-600 ease-out ${
+              className={`mt-6 sm:mt-12 pt-4 sm:pt-8 border-t border-white/15 w-full transition-all duration-700 delay-600 ease-out ${
                 isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
               }`}
             >
-              <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-5 sm:gap-6 md:gap-8">
-                <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-3.5 sm:gap-6 md:gap-8 pr-14 sm:pr-0">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <div className="text-white flex-shrink-0">
-                    <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-white stroke-[2]" />
+                    <ShieldCheck className="w-4 h-4 sm:w-6 sm:h-6 text-white stroke-[2]" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[12px] sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
                       Chất lượng
                     </div>
-                    <div className="text-[11px] sm:text-xs text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="text-[11px] sm:text-xs text-gray-300 sm:text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       vượt trội
                     </div>
                   </div>
@@ -405,15 +433,15 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
                 <div className="hidden sm:block h-7 sm:h-8 w-[1px] bg-white/20 flex-shrink-0" />
 
-                <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <div className="text-white flex-shrink-0">
-                    <DiamondFacetedIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                    <DiamondFacetedIcon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[12px] sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
                       Công nghệ
                     </div>
-                    <div className="text-[11px] sm:text-xs text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="text-[11px] sm:text-xs text-gray-300 sm:text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       hiện đại
                     </div>
                   </div>
@@ -421,15 +449,15 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
                 <div className="hidden sm:block h-7 sm:h-8 w-[1px] bg-white/20 flex-shrink-0" />
 
-                <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <div className="text-white flex-shrink-0">
-                    <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white stroke-[2]" />
+                    <Clock className="w-4 h-4 sm:w-6 sm:h-6 text-white stroke-[2]" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
+                    <div className="text-[12px] sm:text-sm lg:text-[15px] font-bold text-white tracking-wide whitespace-nowrap">
                       Bảo hành
                     </div>
-                    <div className="text-[11px] sm:text-xs text-gray-400 font-normal whitespace-nowrap mt-0.5">
+                    <div className="text-[11px] sm:text-xs text-gray-300 sm:text-gray-400 font-normal whitespace-nowrap mt-0.5">
                       dài hạn
                     </div>
                   </div>
@@ -463,7 +491,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
 
   return (
     <section
-      className="relative w-full min-h-[680px] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen bg-[#07080a] text-white overflow-hidden select-none"
+      className="relative w-full min-h-[100svh] sm:min-h-[760px] lg:min-h-[860px] xl:min-h-screen bg-[#07080a] text-white overflow-hidden select-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onMouseEnter={() => setIsHovered(true)}
@@ -494,10 +522,35 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
         {renderSlide0(currentSlide === 0 && hasMounted)}
       </div>
 
-      {/* Slide 1 Container */}
-      <div className={getSlideClass(1)}>
-        {renderSlide1(currentSlide === 1)}
-      </div>
+      {/* Slide 1 Container (Desktop only — hidden on mobile) */}
+      {!isMobile && (
+        <div className={getSlideClass(1)}>
+          {renderSlide1(currentSlide === 1)}
+        </div>
+      )}
+
+      {/* Mobile-Only Bottom Ambient Glow & Scroll Cue for Soft Transition into White Sheet */}
+      <div
+        aria-hidden="true"
+        className="sm:hidden pointer-events-none absolute inset-x-0 bottom-0 h-28 z-20 bg-gradient-to-t from-black via-black/60 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="sm:hidden pointer-events-none absolute inset-x-0 bottom-0 h-16 z-20"
+        style={{
+          background:
+            'radial-gradient(65% 100% at 50% 100%, rgba(229, 29, 36, 0.22) 0%, transparent 75%)',
+        }}
+      />
+      <button
+        type="button"
+        onClick={handleScrollToWhyRecolor}
+        aria-label="Cuộn xuống xem thêm"
+        className="sm:hidden absolute bottom-10 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[11px] font-semibold text-white/85 tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.45)] active:scale-95 transition-transform"
+      >
+        <span>Khám phá thêm</span>
+        <ChevronDown className="w-3.5 h-3.5 text-red-400 animate-bounce" />
+      </button>
     </section>
   );
 };

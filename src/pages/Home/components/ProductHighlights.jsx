@@ -3,6 +3,13 @@ import { Droplets, Sparkles, ShieldCheck, SunMedium, Activity, Check } from 'luc
 import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
 
+const mobileStandardCards = [
+  { num: '01', title: 'Hệ sơn gốc nước', desc: 'Công thức chuẩn OEM.' },
+  { num: '02', title: 'Độ đàn hồi', desc: 'Hạn chế nứt gãy.' },
+  { num: '03', title: 'Độ thoáng', desc: 'Giữ cảm giác tự nhiên.' },
+  { num: '04', title: 'Kháng UV', desc: 'Hạn chế bạc màu.' },
+];
+
 export const ProductHighlights = () => {
   const highlights = [
     {
@@ -33,9 +40,75 @@ export const ProductHighlights = () => {
   ];
 
   return (
-    <section className="py-20 lg:py-28 bg-[#F4F5F7] relative border-t border-b border-revox-neutral-border/60">
+    <section className="py-10 sm:py-20 lg:py-28 bg-[#F4F5F7] relative overflow-hidden border-t border-b border-revox-neutral-border/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+        {/* Mobile-Only 5 Standards Bento Layout (< 640px) */}
+        <div className="sm:hidden space-y-4">
+          <Reveal variant="fade-up">
+            <div>
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-revox-red/10 text-[11px] font-bold uppercase tracking-[0.12em] text-revox-red font-heading">
+                REVOX / ENGINEERING
+              </span>
+              <h2 className="mt-2.5 font-heading text-[22px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal]">
+                5 tiêu chuẩn tạo nên chất lượng.
+              </h2>
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-up" delay={100}>
+            <div className="rounded-[22px] overflow-hidden shadow-md ring-1 ring-black/5 aspect-[4/3.8] bg-revox-dark">
+              <img
+                src="/images/home/tech-rd-lab.jpg"
+                alt="Kiểm nghiệm độ đàn hồi và công thức sơn gốc nước Polyurethane REVOX trên da Nappa chuẩn OEM"
+                className="w-full h-full object-cover object-center"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = '/images/home/finish3-640.webp';
+                }}
+              />
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-up" delay={160}>
+            <div className="grid grid-cols-2 gap-3">
+              {mobileStandardCards.map((card) => (
+                <div
+                  key={card.num}
+                  className="bg-white rounded-2xl border border-revox-neutral-border/70 shadow-sm p-4 flex flex-col justify-between"
+                >
+                  <span className="font-heading text-[20px] font-bold text-revox-red leading-none">
+                    {card.num}
+                  </span>
+                  <div className="mt-3">
+                    <h4 className="font-sans text-[14px] font-semibold text-revox-dark leading-snug">
+                      {card.title}
+                    </h4>
+                    <p className="text-[12px] text-revox-neutral-dark mt-1 leading-snug">
+                      {card.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+              {/* Card 05: Full-Width Dark Anchor Card */}
+              <div className="col-span-2 rounded-2xl bg-[#11151E] text-white p-4 shadow-md border border-white/10">
+                <span className="font-heading text-[20px] font-bold text-[#E51D24] leading-none">
+                  05
+                </span>
+                <h4 className="font-sans text-[14.5px] font-semibold text-white mt-2.5 leading-snug">
+                  Đặc trị chảy dính nhựa
+                </h4>
+                <p className="text-[12px] text-white/75 mt-1 leading-relaxed">
+                  Tái tạo bề mặt nhựa táp-lô bền bỉ, không tái phát bết dính.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Desktop Layout (>= 640px) — 100% preserved */}
+        <div className="hidden sm:grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Left Column (5 cols): Product & Material Visuals */}
           <div className="lg:col-span-5 space-y-4">

@@ -1,8 +1,49 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ArrowRight, Palette, Play, Pause, Volume2, VolumeX, Video, Image as ImageIcon } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  ArrowRight,
+  Palette,
+  RefreshCw,
+  ShieldCheck,
+  Wallet,
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Video,
+  Image as ImageIcon,
+} from 'lucide-react';
 import { Reveal } from '../../../components/common/Reveal';
 import { whyRecolorReasons } from '../../../data/solutionsData';
+
+const mobileWhyReasons = [
+  {
+    id: 1,
+    icon: RefreshCw,
+    title: 'Làm mới nội thất',
+    desc: 'Khắc phục bạc màu, trầy xước.',
+  },
+  {
+    id: 2,
+    icon: ShieldCheck,
+    title: 'Phục hồi chất liệu',
+    desc: 'Giữ vẻ đẹp và cảm giác bề mặt da.',
+  },
+  {
+    id: 3,
+    icon: Palette,
+    title: 'Đổi màu theo sở thích',
+    desc: 'Tùy chọn màu sắc cá tính.',
+  },
+  {
+    id: 4,
+    icon: Wallet,
+    title: 'Tiết kiệm chi phí',
+    desc: 'Hạn chế thay mới phụ tùng.',
+  },
+];
 
 export const WhyRecolorSection = () => {
   const [activeMedia, setActiveMedia] = useState('video'); // 'video' | 'image'
@@ -28,16 +69,26 @@ export const WhyRecolorSection = () => {
   };
 
   return (
-    <section id="why-recolor" className="py-20 bg-white relative overflow-hidden border-b border-revox-neutral-border/60">
+    <section
+      id="why-recolor"
+      className="relative z-20 -mt-7 sm:mt-0 pt-5 pb-12 sm:py-20 bg-white rounded-t-[28px] sm:rounded-none shadow-[0_-18px_40px_rgba(0,0,0,0.45)] sm:shadow-none overflow-hidden border-b border-revox-neutral-border/60"
+    >
+      {/* Mobile-Only Curved Sheet Handle Accent */}
+      <div className="sm:hidden flex justify-center mb-5" aria-hidden="true">
+        <div className="w-12 h-1 rounded-full bg-slate-200 overflow-hidden flex justify-center">
+          <span className="w-5 h-full rounded-full bg-revox-red/75" />
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
           
-          {/* Left Column: Visual Video & Image Showcase */}
-          <div className="lg:col-span-6">
+          {/* Left Column (Desktop) / Bottom (Mobile): Visual Video & Image Showcase */}
+          <div className="lg:col-span-6 order-2 lg:order-1 min-w-0">
             <Reveal variant="fade-right" duration={700}>
-              <div className="space-y-3">
-                {/* Media Mode Switcher (Video vs Ảnh so sánh) */}
-                <div className="flex items-center justify-between px-1">
+              <div className="sm:space-y-3">
+                {/* Media Mode Switcher (Desktop only — hidden on mobile) */}
+                <div className="hidden sm:flex items-center justify-between px-1">
                   <div className="flex items-center gap-1.5 p-1 rounded-full bg-revox-light border border-revox-neutral-border text-xs font-bold">
                     <button
                       type="button"
@@ -130,7 +181,7 @@ export const WhyRecolorSection = () => {
                         <h4 className="text-lg sm:text-xl font-bold drop-shadow-md">
                           Quy trình hoàn thiện thực tế trên xe
                         </h4>
-                        <p className="text-xs text-white/80 mt-1 max-w-md drop-shadow">
+                        <p className="hidden sm:block text-xs text-white/80 mt-1 max-w-md drop-shadow">
                           Hệ sơn gốc nước chuẩn OEM bảo toàn trọn vẹn hạt vân da và đường chỉ may zin nguyên bản.
                         </p>
                       </div>
@@ -172,29 +223,57 @@ export const WhyRecolorSection = () => {
             </Reveal>
           </div>
 
-          {/* Right Column: Copy & 5 Reasons */}
-          <div className="lg:col-span-6 space-y-6">
+          {/* Right Column (Desktop) / Top (Mobile): Copy & 4 Reasons */}
+          <div className="lg:col-span-6 order-1 lg:order-2 min-w-0 space-y-4 sm:space-y-6">
             <Reveal variant="fade-up">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-revox-light border border-revox-neutral-border text-xs font-bold text-revox-dark uppercase tracking-wider font-heading">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-revox-light border border-revox-neutral-border text-[11px] sm:text-xs font-bold text-revox-red sm:text-revox-dark uppercase tracking-wider font-heading">
                 <Palette className="w-3.5 h-3.5 text-revox-red" />
                 <span>Giá trị thực tiễn</span>
               </div>
             </Reveal>
 
             <Reveal variant="fade-up" delay={100}>
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-revox-dark tracking-tight leading-tight">
+              <h2 className="font-heading text-[24px] sm:text-3xl lg:text-4xl font-extrabold text-revox-dark tracking-tight leading-snug sm:leading-tight">
                 Tại sao nên đổi màu nội thất ô tô?
               </h2>
             </Reveal>
 
             <Reveal variant="fade-up" delay={200}>
-              <p className="text-base text-revox-neutral-dark leading-relaxed font-normal">
+              <p className="sm:hidden text-[14px] text-revox-neutral-dark leading-relaxed font-normal">
+                Làm mới diện mạo, phục hồi chất liệu và tạo phong cách riêng cho xế yêu.
+              </p>
+              <p className="hidden sm:block text-base text-revox-neutral-dark leading-relaxed font-normal">
                 Giải pháp làm mới và tái tạo diện mạo từng chi tiết nội thất xuống cấp mà không cần thay mới phụ tùng chính hãng đắt đỏ.
               </p>
             </Reveal>
 
-            {/* 4 Reasons List */}
-            <div className="space-y-2.5 pt-1">
+            {/* Mobile-Only Compact 4 Reasons List */}
+            <div className="sm:hidden space-y-2.5 pt-1">
+              {mobileWhyReasons.map((item, index) => {
+                const ItemIcon = item.icon;
+                return (
+                  <Reveal key={item.id} variant="fade-up" delay={250 + index * 50}>
+                    <div className="flex items-center gap-3.5 px-3.5 py-3 rounded-2xl bg-[#F8F9FA] border border-revox-neutral-border/50">
+                      <div className="w-10 h-10 rounded-full bg-revox-red/10 text-revox-red flex items-center justify-center shrink-0">
+                        <ItemIcon className="w-[18px] h-[18px] stroke-[2]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-heading text-[14px] font-extrabold text-revox-dark leading-snug tracking-tight">
+                          {item.title}
+                        </h4>
+                        <p className="text-[12.5px] text-revox-neutral-dark mt-0.5 leading-snug font-normal">
+                          {item.desc}
+                        </p>
+                      </div>
+                      <CheckCircle2 className="w-4 h-4 text-revox-red/75 shrink-0 stroke-[1.8]" />
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            {/* Desktop 4 Reasons List (100% preserved) */}
+            <div className="hidden sm:block space-y-2.5 pt-1">
               {whyRecolorReasons.map((item, index) => (
                 <Reveal key={item.id} variant="fade-up" delay={250 + index * 50}>
                   <div className="flex items-start gap-3 p-3 rounded-2xl bg-revox-light hover:bg-white hover:shadow-card hover:border-revox-red/30 transition-all border border-revox-neutral-border/60 group">
@@ -214,7 +293,7 @@ export const WhyRecolorSection = () => {
               ))}
             </div>
 
-            <Reveal variant="fade-up" delay={500}>
+            <Reveal variant="fade-up" delay={500} className="hidden sm:block">
               <div className="pt-2 flex items-center gap-4">
                 <Link
                   to="/giai-phap"

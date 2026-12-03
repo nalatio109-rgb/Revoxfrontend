@@ -164,16 +164,13 @@ const normalizeProductPayload = (payload, existing = null, existingList = []) =>
     surfaceType: (payload.surfaceType ?? existing?.surfaceType ?? 'Nội thất ô tô').trim(),
     summary: (payload.summary ?? existing?.summary ?? '').trim(),
     description: (payload.description ?? existing?.description ?? payload.summary ?? '').trim(),
-    features: features.length > 0 ? features : [
-      'Công thức chuyên dụng chuẩn OEM cho nội thất ô tô',
-      'Độ bám dính cao, giữ trọn vân bề mặt nguyên bản'
-    ],
+    features,
     application: (payload.application ?? existing?.application ?? '').trim(),
     specifications: {
-      capacity: (specs.capacity ?? '500ml / 1L / 4L').trim(),
-      base: (specs.base ?? (category === 'plastic' ? 'Hệ dung môi chuyên dụng' : 'Hệ gốc nước thân thiện môi trường')).trim(),
-      coverage: (specs.coverage ?? '3 - 5 m²/lít tùy hiện trạng bề mặt').trim(),
-      cureTime: (specs.cureTime ?? 'Khô bề mặt 15 - 30 phút, lưu hóa 24 giờ').trim()
+      capacity: (specs.capacity ?? '').trim(),
+      base: (specs.base ?? '').trim(),
+      coverage: (specs.coverage ?? '').trim(),
+      cureTime: (specs.cureTime ?? '').trim()
     },
     images,
     imageUrl: images[0] || '',
@@ -405,6 +402,9 @@ export const apiService = {
       if (res.ok && data.success) {
         localStorage.setItem('revox_admin_token', data.token);
         localStorage.setItem('revox_admin_user', JSON.stringify(data.user));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('revox:auth-changed'));
+        }
         return data;
       }
       return data;
@@ -414,6 +414,9 @@ export const apiService = {
         const dummyUser = { email, fullName: 'Admin REVOX (Demo)', role: 'admin' };
         localStorage.setItem('revox_admin_token', 'demo-token-' + Date.now());
         localStorage.setItem('revox_admin_user', JSON.stringify(dummyUser));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('revox:auth-changed'));
+        }
         return { success: true, message: 'Đăng nhập thành công (Demo Mode)', user: dummyUser };
       }
       return { success: false, error: 'Không thể kết nối đến máy chủ backend.' };
@@ -448,6 +451,9 @@ export const apiService = {
   logout() {
     localStorage.removeItem('revox_admin_token');
     localStorage.removeItem('revox_admin_user');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('revox:auth-changed'));
+    }
   },
 
   /**

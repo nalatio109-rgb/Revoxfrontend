@@ -83,13 +83,13 @@ export const BeforeAfterSlider = ({
         <div className="absolute inset-0 bg-black/10 pointer-events-none" />
       </div>
 
-      {/* Labels */}
-      <div className="absolute top-4 left-4 pointer-events-none z-10">
+      {/* Labels (Desktop only — hidden on mobile for uncluttered image comparison) */}
+      <div className="hidden sm:block absolute top-4 left-4 pointer-events-none z-10">
         <span className="bg-revox-dark/80 backdrop-blur-md text-white/90 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/10 uppercase tracking-wider">
           {beforeLabel}
         </span>
       </div>
-      <div className="absolute top-4 right-4 pointer-events-none z-10">
+      <div className="hidden sm:block absolute top-4 right-4 pointer-events-none z-10">
         <span className="bg-revox-red/90 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 uppercase tracking-wider shadow-sm">
           {afterLabel}
         </span>
@@ -106,8 +106,8 @@ export const BeforeAfterSlider = ({
         </div>
       </div>
 
-      {/* Touch instruction hint */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none z-10">
+      {/* Touch instruction hint (Desktop only — hidden on mobile) */}
+      <div className="hidden sm:block absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none z-10">
         <span className="bg-revox-dark/70 backdrop-blur-sm text-white/80 text-[11px] px-3 py-1 rounded-full">
           Kéo thanh trượt để so sánh hiệu quả
         </span>

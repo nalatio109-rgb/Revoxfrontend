@@ -18,6 +18,8 @@ import {
 import { Breadcrumb } from '../../components/common/Breadcrumb';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
 import { DarkParticleNetwork } from '../../components/common/DarkParticleNetwork';
+import { ProcessTimeline } from '../Home/components/ProcessTimeline';
+import { KnowledgePreview } from '../Home/components/KnowledgePreview';
 
 export const AboutPage = () => {
   const { onOpenConsultation } = useOutletContext();
@@ -527,8 +529,14 @@ export const AboutPage = () => {
         </div>
       </section>
 
-      {/* 10. QUY TRÌNH — Từ sản phẩm đến kết quả hoàn thiện */}
-      <section className="py-16 sm:py-20 bg-white">
+      {/* Mobile-Only: Quy trình 4 bước SOP & Cẩm nang kỹ thuật (moved from HomePage on mobile) */}
+      <div className="sm:hidden">
+        <ProcessTimeline />
+        <KnowledgePreview />
+      </div>
+
+      {/* 10. QUY TRÌNH — Từ sản phẩm đến kết quả hoàn thiện (Desktop preserved) */}
+      <section className="hidden sm:block py-16 sm:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Reveal variant="fade-up">
             <h2 className="text-3xl md:text-4xl font-extrabold text-revox-dark tracking-tight mb-12">

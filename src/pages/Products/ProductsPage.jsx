@@ -142,7 +142,7 @@ export const ProductsPage = () => {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-8">
           {/* 3. Search & Filter Bar */}
           <Reveal variant="fade-up" delay={200}>
             <div className="bg-revox-light p-4 rounded-2xl border border-revox-neutral-border mb-10 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -185,7 +185,7 @@ export const ProductsPage = () => {
             <StaggerContainer
               key={currentCategory}
               staggerDelay={60}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-6 mb-12 sm:mb-16"
             >
               {filteredProducts.map((product) => (
                 <ProductCard

@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
@@ -154,4 +155,73 @@
 
 .revox-marquee-viewport:hover .revox-marquee-track {
   animation-play-state: paused;
+}
+
+/* Smooth Directional Page Slide Transitions (releases transform on end so sticky works) */
+@keyframes revoxPageSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes revoxPageSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-72px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.revox-page-enter-right {
+  animation: revoxPageSlideFromRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.revox-page-enter-left {
+  animation: revoxPageSlideFromLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Mobile-Only Typography Readability (< 640px) — Desktop (>= 640px) stays 100% unchanged */
+@media (max-width: 639px) {
+  main p.text-xs,
+  main li.text-xs,
+  main td.text-xs,
+  footer p.text-xs,
+  footer li.text-xs,
+  footer ul.text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  main p.text-\[11px\],
+  main li.text-\[11px\],
+  footer p.text-\[11px\] {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  main table.text-xs {
+    font-size: 0.8125rem;
+  }
+
+  main h1,
+  main h2 {
+    text-wrap: balance;
+  }
+
+  main input[type="text"],
+  main input[type="email"],
+  main input[type="tel"],
+  main input[type="password"],
+  main select,
+  main textarea {
+    font-size: 16px;
+  }
 }

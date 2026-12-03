@@ -19,8 +19,7 @@ import {
   Factory,
   Package,
   GraduationCap,
-  Palette,
-  ArrowDown
+  Palette
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -82,29 +81,10 @@ export const ContactPage = () => {
   return (
     <div className="animate-fade-in pb-20">
       
-      {/* 1. Page Hero */}
-      <section className="bg-gradient-to-b from-revox-light/70 to-white py-12 sm:py-16 border-b border-revox-neutral-border/60">
+      {/* 1. Main Contact Section (Form + Info) */}
+      <section id="contact-form" className="pt-4 sm:pt-6 pb-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Breadcrumb items={[{ label: 'Liên hệ' }]} />
-
-          <Reveal variant="fade-up" className="max-w-3xl">
-            <Badge variant="primary" className="mb-3">
-              LIÊN HỆ REVOX
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-revox-dark tracking-tight leading-tight">
-              <span className="block">Kết nối cùng</span>
-              <span className="block text-revox-red mt-1.5 sm:mt-2.5">REVOX</span>
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-revox-neutral-dark leading-relaxed">
-              Bạn đang tìm giải pháp sơn nhựa, sơn da hoặc phục hồi nội thất ô tô? Hãy để lại thông tin, đội ngũ REVOX sẽ liên hệ và tư vấn giải pháp phù hợp.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 2. Main Contact Section (Form + Info) */}
-      <section id="contact-form" className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Breadcrumb items={[{ label: 'Liên hệ' }]} className="mb-6" />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
             
             {/* Left Column (5 cols): Info & Services List */}
@@ -113,9 +93,10 @@ export const ContactPage = () => {
                 <span className="text-xs font-bold uppercase tracking-wider text-revox-red">
                   ĐỒNG HÀNH CÙNG ĐỐI TÁC
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-revox-dark mt-1">
-                  Hãy trao đổi với REVOX
-                </h2>
+                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black text-revox-dark tracking-tight mt-2 leading-[1.08]">
+                  <span className="block">Kết nối cùng</span>
+                  <span className="block text-revox-red mt-1">REVOX</span>
+                </h1>
                 <p className="text-sm text-revox-neutral-dark mt-3 leading-relaxed">
                   REVOX đồng hành cùng gara, detailing studio, kỹ thuật viên và đối tác trong lĩnh vực sơn và phục hồi nội thất ô tô.
                 </p>

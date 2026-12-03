@@ -18,7 +18,7 @@ export const SectionHeading = ({
   }[align];
 
   return (
-    <Reveal variant="fade-up" duration={700} className={`flex flex-col max-w-3xl ${alignClass} ${className} mb-12 md:mb-16`}>
+    <Reveal variant="fade-up" duration={700} className={`flex flex-col max-w-3xl ${alignClass} ${className} mb-8 sm:mb-12 md:mb-16`}>
       {badge && (
         <div className="mb-3">
           <Badge variant={dark ? 'darkRed' : 'primary'}>
@@ -28,7 +28,7 @@ export const SectionHeading = ({
         </div>
       )}
       
-      <h2 className={`font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight ${
+      <h2 className={`font-heading text-[22px] sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug sm:leading-tight ${
         dark ? 'text-white' : 'text-revox-dark'
       }`}>
         {title}{' '}
@@ -41,7 +41,7 @@ export const SectionHeading = ({
       </h2>
 
       {description && (
-        <p className={`mt-4 text-base sm:text-lg leading-relaxed ${
+        <p className={`mt-2.5 sm:mt-4 text-[13.5px] sm:text-lg leading-relaxed ${
           dark ? 'text-revox-neutral' : 'text-revox-neutral-dark'
         }`}>
           {description}

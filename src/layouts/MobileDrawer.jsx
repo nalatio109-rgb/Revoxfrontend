@@ -1,36 +1,75 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { X, Phone, FileText, ChevronRight, MapPin, Mail, ShieldCheck } from 'lucide-react';
-import { companyInfo } from '../data/companyInfo';
+import { X, ChevronRight, ChevronDown, LogOut } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
+import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
 
-export const MobileDrawer = ({ isOpen, onClose, onOpenConsultation }) => {
+export const MobileDrawer = ({ isOpen, onClose }) => {
   const location = useLocation();
+  const activeCat = new URLSearchParams(location.search).get('cat');
+  const [currentUser, setCurrentUser] = useState(() => apiService.getCurrentUser());
+  const [isProductsOpen, setIsProductsOpen] = useState(
+    location.pathname.startsWith('/san-pham')
+  );
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const syncUser = () => setCurrentUser(apiService.getCurrentUser());
+    syncUser();
+    window.addEventListener('revox:auth-changed', syncUser);
+    return () => window.removeEventListener('revox:auth-changed', syncUser);
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/san-pham')) {
+      setIsProductsOpen(true);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const navLinks = [
     { name: 'Trang chủ', path: '/' },
-    { name: 'Studio Nội Thất', path: '/studio' },
-    { name: 'Giới thiệu', path: '/gioi-thieu' },
     { name: 'Sản phẩm', path: '/san-pham' },
-    { name: 'Giải pháp', path: '/giai-phap' },
-    { name: 'Dự án thực tế', path: '/du-an' },
-    { name: 'Kiến thức & Kỹ thuật', path: '/kien-thuc' },
-    { name: 'Bảng báo giá', path: '/bao-gia' },
+    { name: 'Về chúng tôi', path: '/gioi-thieu' },
+    { name: 'Blog', path: '/kien-thuc' },
     { name: 'Liên hệ', path: '/lien-he' },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div
+      aria-hidden={!isOpen}
+      className={`fixed inset-0 z-50 lg:hidden overflow-hidden transition-[visibility] duration-300 ${
+        isOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+      }`}
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className={`fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={onClose}
       />
 
-      {/* Drawer panel */}
-      <div className="fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl flex flex-col z-10 animate-fade-in">
+      {/* Drawer panel: slides in from right to left */}
+      <div
+        className={`fixed inset-y-0 right-0 max-w-xs w-full bg-white shadow-2xl flex flex-col z-10 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
         {/* Drawer Header */}
         <div className="p-5 border-b border-revox-neutral-border flex items-center justify-between">
           <Link to="/" onClick={onClose} className="flex items-center">
@@ -46,11 +85,87 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenConsultation }) => {
           </button>
         </div>
 
-        {/* Drawer Navigation Links */}
+        {/* Drawer Navigation Links (synced 1:1 with Desktop Navbar) */}
         <div className="flex-1 overflow-y-auto p-5 space-y-1">
           {navLinks.map((link) => {
-            const isActive = location.pathname === link.path || 
+            const isActive =
+              location.pathname === link.path ||
               (link.path !== '/' && location.pathname.startsWith(link.path));
+
+            if (link.path === '/san-pham') {
+              return (
+                <div key={link.path} className="space-y-1">
+                  <div
+                    className={`flex items-center justify-between rounded-xl transition-colors ${
+                      isActive
+                        ? 'bg-revox-red-light text-revox-red border-l-4 border-revox-red'
+                        : 'text-revox-dark hover:bg-revox-light'
+                    }`}
+                  >
+                    <NavLink
+                      to={link.path}
+                      onClick={onClose}
+                      className="flex-1 px-4 py-3 text-sm font-semibold"
+                    >
+                      {link.name}
+                    </NavLink>
+                    <button
+                      type="button"
+                      onClick={() => setIsProductsOpen((prev) => !prev)}
+                      aria-label="Mở rộng danh mục sản phẩm"
+                      aria-expanded={isProductsOpen}
+                      className="p-3 rounded-r-xl transition-colors"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isProductsOpen ? 'rotate-180' : ''
+                        } ${isActive ? 'text-revox-red' : 'text-revox-neutral'}`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* 4 Product Category Sub-items */}
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-out ${
+                      isProductsOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0'
+                    }`}
+                  >
+                    <div className="pl-4 pr-1 py-1 space-y-1">
+                      {PRODUCT_CATEGORY_OPTIONS.map((cat) => {
+                        const isCatActive =
+                          location.pathname === '/san-pham' && activeCat === cat.id;
+                        return (
+                          <Link
+                            key={cat.id}
+                            to={`/san-pham?cat=${cat.id}`}
+                            onClick={onClose}
+                            className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                              isCatActive
+                                ? 'bg-revox-red text-white shadow-sm'
+                                : 'text-revox-dark/80 hover:text-revox-red hover:bg-revox-light'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isCatActive ? 'bg-white' : 'bg-revox-red/70'
+                                }`}
+                              />
+                              <span>{cat.name}</span>
+                            </span>
+                            <ChevronRight
+                              className={`w-3.5 h-3.5 ${
+                                isCatActive ? 'text-white' : 'text-revox-neutral'
+                              }`}
+                            />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             return (
               <NavLink
@@ -69,55 +184,25 @@ export const MobileDrawer = ({ isOpen, onClose, onOpenConsultation }) => {
             );
           })}
 
-          {/* Hotline & Quick info card in drawer */}
-          <div className="pt-6 mt-6 border-t border-revox-neutral-border space-y-3">
-            <div className="bg-revox-light rounded-xl p-3.5 space-y-2 text-xs">
-              <div className="flex items-center gap-2 text-revox-dark font-bold">
-                <Phone className="w-3.5 h-3.5 text-revox-red" />
-                <span>Hotline Kỹ thuật 24/7:</span>
-              </div>
-              <a href={`tel:${companyInfo.hotline.replace(/\./g, '')}`} className="block text-base font-extrabold text-revox-red pl-5.5">
-                {companyInfo.hotline}
-              </a>
-              <p className="text-[11px] text-revox-neutral-dark pl-5.5">
-                Tư vấn pha màu & xử lý ca khó cho Garage
-              </p>
-            </div>
+        </div>
+
+        {/* Bottom Corner Logout Button (only when signed in) */}
+        {currentUser && (
+          <div className="px-5 py-4 border-t border-revox-neutral-border/70 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                apiService.logout();
+                setCurrentUser(null);
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 active:scale-95 transition-all cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Đăng xuất</span>
+            </button>
           </div>
-        </div>
-
-        {/* Drawer Footer CTA */}
-        <div className="p-5 border-t border-revox-neutral-border bg-revox-light/50 space-y-2">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenConsultation();
-            }}
-            className="w-full py-3 rounded-xl text-sm font-bold text-white bg-revox-red hover:bg-revox-red-hover transition-colors shadow-red-glow flex items-center justify-center gap-2"
-          >
-            <Phone className="w-4 h-4" />
-            <span>Nhận tư vấn kỹ thuật</span>
-          </button>
-
-          <Link
-            to="/bao-gia"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl text-xs font-semibold text-revox-dark bg-white border border-revox-neutral-border hover:bg-revox-light transition-colors flex items-center justify-center gap-2"
-          >
-            <FileText className="w-3.5 h-3.5 text-revox-red" />
-            <span>Xem bảng báo giá chi tiết</span>
-          </Link>
-
-          <Link
-            to="/admin"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-revox-red" />
-            <span>Cổng Quản Trị (Admin Portal)</span>
-          </Link>
-        </div>
+        )}
       </div>
     </div>
   );

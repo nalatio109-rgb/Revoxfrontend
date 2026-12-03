@@ -41,14 +41,18 @@ export const HomePage = () => {
       {/* Section 8: Dự án & hình ảnh hoàn thiện */}
       <ProjectsShowcase />
 
-      {/* Section 9: Quy trình ứng dụng sản phẩm 4 bước */}
-      <ProcessTimeline />
+      {/* Section 9: Quy trình ứng dụng sản phẩm 4 bước (Desktop only on Home — moved to /gioi-thieu on mobile) */}
+      <div className="hidden sm:block">
+        <ProcessTimeline />
+      </div>
 
       {/* Section 10: Khách hàng & Đối tác */}
       <PartnersSection />
 
-      {/* Section 11: Tin tức và kiến thức */}
-      <KnowledgePreview />
+      {/* Section 11: Tin tức và kiến thức (Desktop only on Home — moved to /gioi-thieu on mobile) */}
+      <div className="hidden sm:block">
+        <KnowledgePreview />
+      </div>
     </div>
   );
 };

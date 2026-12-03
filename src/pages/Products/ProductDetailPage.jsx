@@ -75,28 +75,26 @@ export const ProductDetailPage = () => {
   const otherProducts = [...sameCategoryProducts, ...otherCategoryProducts].slice(0, 12);
   const marqueeDuration = Math.max(24, otherProducts.length * 4.5);
 
-  const specs = product.specifications || product.specs || {
-    capacity: 'Chai 500ml / Can 1L / Can 4L',
-    base: product.category === 'plastic' ? 'Dung môi chuyên dụng' : 'Gốc nước chuyên dụng cao cấp',
-    coverage: '3 - 5 m²/lít tùy độ dày màng sơn',
-    cureTime: 'Khô bề mặt 15 - 30 phút, lưu hóa hoàn toàn 24 - 48 giờ'
-  };
+  const rawSpecs = product.specifications || product.specs || {};
+  const specEntries = [
+    { key: 'capacity', label: 'Quy cách', value: rawSpecs.capacity },
+    { key: 'base', label: 'Ngoại quan', value: rawSpecs.base },
+    { key: 'coverage', label: 'Mùi', value: rawSpecs.coverage },
+    { key: 'cureTime', label: 'Bảo hành', value: rawSpecs.cureTime }
+  ].filter((row) => String(row.value || '').trim().length > 0);
 
-  const defaultGuide = [
-    'Bước 1: Làm sạch bề mặt bằng dung dịch chuyên dụng 403D hoặc 412D để loại bỏ dầu mỡ và mồ hôi.',
-    'Bước 2: Xử lý các vết nứt rạn bằng keo 1225D, kem bả mềm 1230D và phục hồi vân bằng chất sao chép 2009D A+B.',
-    'Bước 3: Phủ lớp lót tăng bám phù hợp (1608D cho da hoặc LPP/LPOM cho nhựa).',
-    'Bước 4: Phun đều lớp sơn màu REVOX bằng súng phun mini béc 0.8mm áp lực 1.8 - 2.0 bar.',
-    'Bước 5: Khóa phủ lớp bảo vệ hoàn thiện 1208D-2 kết hợp chất liên kết ngang 2008D và chất làm mờ 1218D.'
-  ];
+  const guide = Array.isArray(product.applicationGuide) && product.applicationGuide.length > 0
+    ? product.applicationGuide.map((s) => String(s).trim()).filter(Boolean)
+    : String(product.application || '')
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-  const guide = product.applicationGuide || defaultGuide;
-  const features = product.features || [
-    'Công thức chuyên dụng chuẩn OEM cho nội thất ô tô',
-    'Độ bám dính cao, giữ trọn vẹn vân da và bề mặt nguyên bản',
-    'Độ bền màu cao, chịu ma sát và chống tia UV vượt trội',
-    'Tương thích đồng bộ trong hệ quy trình kỹ thuật REVOX'
-  ];
+  const features = Array.isArray(product.features)
+    ? product.features.map((f) => String(f).trim()).filter(Boolean)
+    : [];
+
+  const fullDescription = (product.description || product.summary || '').trim();
 
   return (
     <div className="animate-fade-in pb-20">
@@ -237,21 +235,23 @@ export const ProductDetailPage = () => {
               </Reveal>
 
               {/* Key Features Bullets */}
-              <Reveal variant="fade-left" delay={300}>
-                <div className="space-y-2 pt-3 border-t border-revox-neutral-border/60">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-revox-dark">
-                    Đặc tính nổi bật:
-                  </h4>
-                  <ul className="space-y-2 text-xs text-revox-dark/90">
-                    {features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
+              {features.length > 0 && (
+                <Reveal variant="fade-left" delay={300}>
+                  <div className="space-y-2 pt-3 border-t border-revox-neutral-border/60">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-revox-dark">
+                      Đặc tính nổi bật:
+                    </h4>
+                    <ul className="space-y-2 text-xs text-revox-dark/90">
+                      {features.map((feat, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Reveal>
+              )}
 
               {/* Action Buttons */}
               <Reveal variant="fade-up" delay={350}>
@@ -312,11 +312,12 @@ export const ProductDetailPage = () => {
           {activeTab === 'description' && (
             <Reveal variant="fade-up" duration={500}>
               <div className="bg-white p-6 sm:p-8 rounded-3xl border border-revox-neutral-border shadow-card space-y-4 max-w-4xl text-sm leading-relaxed text-revox-dark/90">
-                <h3 className="text-lg font-bold text-revox-dark">Ứng Dụng Trong Hệ Quy Trình REVOX</h3>
-                <p>{product.description || product.summary}</p>
-                <p>
-                  Được nghiên cứu và sản xuất nhằm đáp ứng tiêu chuẩn khắt khe của ngành phục hồi nội thất xe hơi tại Việt Nam. Sản phẩm liên kết tốt với bề mặt cốt nguyên bản, tạo màng sơn mỏng mịn, đồng nhất và bền màu dài lâu.
-                </p>
+                <h3 className="text-lg font-bold text-revox-dark">Mô Tả Chi Tiết</h3>
+                {fullDescription ? (
+                  <p className="whitespace-pre-line">{fullDescription}</p>
+                ) : (
+                  <p className="text-xs text-revox-neutral-dark">Chưa có mô tả chi tiết cho sản phẩm này.</p>
+                )}
               </div>
             </Reveal>
           )}
@@ -326,25 +327,26 @@ export const ProductDetailPage = () => {
             <Reveal variant="fade-up" duration={500}>
               <div className="bg-white p-6 sm:p-8 rounded-3xl border border-revox-neutral-border shadow-card max-w-4xl">
                 <h3 className="text-lg font-bold text-revox-dark mb-4">Bảng Thông Số Kỹ Thuật</h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm text-left">
-                    <tbody>
-                      {Object.entries(specs).map(([key, val], idx) => (
-                        <tr key={key} className={idx % 2 === 0 ? 'bg-revox-light/50' : 'bg-white'}>
-                          <td className="py-3 px-4 font-bold text-revox-dark capitalize w-1/3 border-b border-revox-neutral-border/50">
-                            {key === 'capacity' ? 'Quy cách đóng gói' :
-                             key === 'base' ? 'Hệ dung môi cốt' :
-                             key === 'coverage' ? 'Định mức tiêu hao' :
-                             key === 'cureTime' ? 'Thời gian khô & đóng rắn' : key}
-                          </td>
-                          <td className="py-3 px-4 text-revox-neutral-dark border-b border-revox-neutral-border/50">
-                            {val}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {specEntries.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs sm:text-sm text-left">
+                      <tbody>
+                        {specEntries.map((row, idx) => (
+                          <tr key={row.key} className={idx % 2 === 0 ? 'bg-revox-light/50' : 'bg-white'}>
+                            <td className="py-3 px-4 font-bold text-revox-dark w-1/3 border-b border-revox-neutral-border/50">
+                              {row.label}
+                            </td>
+                            <td className="py-3 px-4 text-revox-neutral-dark border-b border-revox-neutral-border/50">
+                              {row.value}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-xs text-revox-neutral-dark">Chưa cập nhật thông số kỹ thuật cho sản phẩm này.</p>
+                )}
               </div>
             </Reveal>
           )}
@@ -354,18 +356,22 @@ export const ProductDetailPage = () => {
             <Reveal variant="fade-up" duration={500}>
               <div className="bg-white p-6 sm:p-8 rounded-3xl border border-revox-neutral-border shadow-card max-w-4xl space-y-4">
                 <h3 className="text-lg font-bold text-revox-dark">Quy Trình Thi Công Khuyến Nghị (SOP)</h3>
-                <div className="space-y-3">
-                  {guide.map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-3.5 rounded-2xl bg-revox-light border border-revox-neutral-border">
-                      <span className="w-6 h-6 rounded-full bg-revox-red text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                        {idx + 1}
-                      </span>
-                      <p className="text-xs sm:text-sm text-revox-dark leading-relaxed">
-                        {step}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                {guide.length > 0 ? (
+                  <div className="space-y-3">
+                    {guide.map((step, idx) => (
+                      <div key={idx} className="flex items-start gap-3 p-3.5 rounded-2xl bg-revox-light border border-revox-neutral-border">
+                        <span className="w-6 h-6 rounded-full bg-revox-red text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <p className="text-xs sm:text-sm text-revox-dark leading-relaxed">
+                          {step}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-revox-neutral-dark">Chưa có hướng dẫn quy trình thi công cho sản phẩm này.</p>
+                )}
               </div>
             </Reveal>
           )}

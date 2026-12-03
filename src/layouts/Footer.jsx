@@ -27,7 +27,7 @@ export const Footer = ({ onOpenConsultation }) => {
   };
 
   return (
-    <footer className="bg-[#09090B] text-white pt-10 pb-8 border-t border-white/10 relative overflow-hidden">
+    <footer className="bg-[#09090B] text-white pt-8 pb-6 sm:pt-10 sm:pb-8 border-t border-white/10 relative overflow-hidden">
       {/* Subtle faint square grid pattern */}
       <div className="absolute inset-0 bg-tech-grid-dark opacity-70 pointer-events-none" />
       {/* Animated constellation dots & connecting lines */}
@@ -35,7 +35,190 @@ export const Footer = ({ onOpenConsultation }) => {
       {/* Subtle REVOX crimson ambient glow */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-revox-red/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      {/* Mobile-Only Compact Luxury Footer (< 640px) */}
+      <div className="sm:hidden relative z-10 px-4 space-y-5">
+        {/* Brand + Slogan */}
+        <div className="space-y-2">
+          <Link to="/" className="inline-block" title="REVOX Việt Nam">
+            <RevoxLogo
+              variant="white"
+              className="h-7 w-auto"
+              showTagline={true}
+              taglineClassName="text-[9.5px] uppercase tracking-[0.18em] text-white/55 font-medium mt-0.5"
+            />
+          </Link>
+          <p className="text-[12px] text-white/70 leading-relaxed pr-10">
+            {companyInfo.slogan}
+          </p>
+        </div>
+
+        {/* Compact Contact Info Card */}
+        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 space-y-2 text-[12px] text-white/80">
+          <a href={`tel:${companyInfo.hotlineTel}`} className="flex items-center gap-2.5 font-semibold text-white">
+            <Phone className="w-3.5 h-3.5 text-revox-red shrink-0" />
+            <span>{companyInfo.hotline}</span>
+          </a>
+          <a href={`mailto:${companyInfo.email}`} className="flex items-center gap-2.5 text-white/75">
+            <Mail className="w-3.5 h-3.5 text-revox-red shrink-0" />
+            <span className="truncate">{companyInfo.email}</span>
+          </a>
+          <div className="flex items-start gap-2.5 text-white/70">
+            <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0 mt-0.5" />
+            <span className="leading-snug">{companyInfo.address}</span>
+          </div>
+        </div>
+
+        {/* Compact 2-Column Navigation Links */}
+        <div className="grid grid-cols-2 gap-5 pt-1">
+          <div>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/90 mb-2.5 pb-1.5 border-b border-white/10 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-revox-red rounded-full" />
+              Sản phẩm
+            </h4>
+            <ul className="space-y-2 text-[12.5px] text-white/70">
+              <li>
+                <Link to="/san-pham?cat=plastic" className="hover:text-white transition-colors">
+                  Sơn nhựa nội thất
+                </Link>
+              </li>
+              <li>
+                <Link to="/san-pham?cat=leather" className="hover:text-white transition-colors">
+                  Phục hồi da nội thất
+                </Link>
+              </li>
+              <li>
+                <Link to="/san-pham?cat=felt" className="hover:text-white transition-colors">
+                  Phục hồi nỉ
+                </Link>
+              </li>
+              <li>
+                <Link to="/san-pham?cat=tools" className="hover:text-white transition-colors">
+                  Dụng cụ thi công
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/90 mb-2.5 pb-1.5 border-b border-white/10 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-revox-red rounded-full" />
+              Khám phá
+            </h4>
+            <ul className="space-y-2 text-[12.5px] text-white/70">
+              <li>
+                <Link to="/gioi-thieu" className="hover:text-white transition-colors">
+                  Về chúng tôi
+                </Link>
+              </li>
+              <li>
+                <Link to="/giai-phap" className="hover:text-white transition-colors">
+                  Giải pháp &amp; dịch vụ
+                </Link>
+              </li>
+              <li>
+                <Link to="/kien-thuc" className="hover:text-white transition-colors">
+                  Blog &amp; kỹ thuật
+                </Link>
+              </li>
+              <li>
+                <Link to="/lien-he" className="hover:text-white transition-colors">
+                  Liên hệ tư vấn
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Compact Newsletter Strip */}
+        <div className="rounded-2xl bg-[#141418] border border-white/10 p-3.5 space-y-2.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-revox-red uppercase tracking-wider">
+            <Sparkles className="w-3 h-3 shrink-0" />
+            <span>Nhận catalogue &amp; bảng màu 2026</span>
+          </div>
+          <form onSubmit={handleNewsletterSubmit} className="space-y-1.5">
+            <div className="flex gap-2">
+              <input
+                type="email"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Nhập email nhận tài liệu..."
+                required
+                className="min-w-0 flex-1 bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-[13px] text-white placeholder:text-white/45 focus:outline-none focus:border-revox-red transition-colors"
+              />
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="px-3.5 py-2 rounded-xl bg-revox-red hover:bg-revox-red-hover text-white text-[12px] font-bold transition-colors flex items-center gap-1 shadow-red-glow shrink-0 disabled:opacity-70 cursor-pointer"
+              >
+                <span>{isLoading ? '...' : 'Gửi'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {newsletterMsg && (
+              <p className="text-[11.5px] text-green-400 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>{newsletterMsg}</span>
+              </p>
+            )}
+          </form>
+        </div>
+
+        {/* Social Links + Copyright */}
+        <div className="pt-3 border-t border-white/10 flex flex-col items-center gap-3 text-center">
+          <div className="flex items-center gap-2">
+            <a
+              href={companyInfo.socials.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-revox-red flex items-center justify-center text-white transition-colors text-xs font-bold"
+              aria-label="Facebook REVOX"
+            >
+              f
+            </a>
+            <a
+              href={companyInfo.socials.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-revox-red flex items-center justify-center text-white transition-colors text-xs font-bold"
+              aria-label="YouTube REVOX"
+            >
+              ▶
+            </a>
+            <a
+              href={`mailto:${companyInfo.email}`}
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-revox-red flex items-center justify-center text-white transition-colors text-xs font-bold"
+              aria-label="Email REVOX"
+            >
+              @
+            </a>
+            <a
+              href={companyInfo.socials.zalo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 h-8 rounded-lg bg-white/10 hover:bg-revox-red flex items-center justify-center text-white transition-colors text-xs font-bold"
+              aria-label="Zalo REVOX"
+            >
+              Zalo
+            </a>
+          </div>
+
+          <p className="text-[11px] text-white/50">
+            © 2026 REVOX · Bảo lưu mọi quyền bởi{' '}
+            <a
+              href="https://latio.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/85 hover:text-revox-red font-semibold transition-colors"
+            >
+              Latio
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+
+      {/* Desktop Footer (>= 640px) — 100% preserved */}
+      <div className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Newsletter bar - Compact & Sleek */}
         <div className="bg-[#141417] p-4 sm:p-5 rounded-2xl border border-white/10 mb-8 flex flex-col lg:flex-row items-center justify-between gap-4 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
           <div className="max-w-xl text-center lg:text-left">

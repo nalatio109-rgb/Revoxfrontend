@@ -23,16 +23,16 @@ export const QuickContactWidget = ({ onOpenConsultation }) => {
   };
 
   return (
-    <div className="fixed bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+    <div className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-40 flex flex-col items-end gap-2 sm:gap-2.5">
       {/* Back to top button */}
       {showBackToTop && (
         <button
           type="button"
           onClick={scrollToTop}
-          className="w-11 h-11 rounded-full bg-revox-dark text-white hover:bg-revox-red transition-all duration-300 shadow-lg flex items-center justify-center group animate-fade-in"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-revox-dark text-white hover:bg-revox-red transition-all duration-300 shadow-lg flex items-center justify-center group animate-fade-in"
           aria-label="Lên đầu trang"
         >
-          <ArrowUp className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
+          <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-translate-y-0.5 transition-transform" />
         </button>
       )}
 
@@ -50,21 +50,21 @@ export const QuickContactWidget = ({ onOpenConsultation }) => {
         href={companyInfo.socials.zalo}
         target="_blank"
         rel="noreferrer"
-        className="w-12 h-12 rounded-full bg-[#0068FF] text-white hover:opacity-90 transition-all shadow-lg flex items-center justify-center font-bold text-xs relative group"
+        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0068FF] text-white hover:opacity-90 transition-all shadow-lg flex items-center justify-center font-bold text-xs relative group"
         title="Chat Zalo Kỹ thuật viên"
       >
-        <span className="font-extrabold text-sm tracking-tighter">Zalo</span>
-        <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white animate-pulse" />
+        <span className="font-extrabold text-xs sm:text-sm tracking-tighter">Zalo</span>
+        <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-green-500 rounded-full border-2 border-white animate-pulse" />
       </a>
 
       {/* Call Hotline Button */}
       <a
         href={`tel:${companyInfo.hotline.replace(/\./g, '')}`}
-        className="w-12 h-12 rounded-full bg-revox-red text-white hover:bg-revox-red-hover transition-all shadow-red-glow flex items-center justify-center relative group animate-pulse-subtle"
+        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-revox-red text-white hover:bg-revox-red-hover transition-all shadow-red-glow flex items-center justify-center relative group animate-pulse-subtle"
         title="Gọi hotline tư vấn"
       >
-        <Phone className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-        <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white" />
+        <Phone className="w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform" />
+        <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-green-500 rounded-full border-2 border-white" />
       </a>
     </div>
   );

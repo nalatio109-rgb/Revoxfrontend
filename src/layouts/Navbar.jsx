@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { PhoneCall, Menu, Search, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
@@ -11,12 +11,18 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isProductsMenuOpen, setIsProductsMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
+  const navListRef = useRef(null);
+  const navItemRefs = useRef({});
   const location = useLocation();
   const isHome = location.pathname === '/';
   const activeCat = new URLSearchParams(location.search).get('cat');
 
   useEffect(() => {
-    setCurrentUser(apiService.getCurrentUser());
+    const syncUser = () => setCurrentUser(apiService.getCurrentUser());
+    syncUser();
+    window.addEventListener('revox:auth-changed', syncUser);
+    return () => window.removeEventListener('revox:auth-changed', syncUser);
   }, []);
 
   useEffect(() => {
@@ -38,6 +44,34 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
     { name: 'Blog', path: '/kien-thuc' },
     { name: 'Liên hệ', path: '/lien-he' },
   ];
+
+  // Smoothly slide the active red underline bar to the current menu item
+  useEffect(() => {
+    const updateIndicator = () => {
+      const activeLink = navLinks.find(
+        (link) =>
+          location.pathname === link.path ||
+          (link.path !== '/' && location.pathname.startsWith(link.path))
+      );
+      const container = navListRef.current;
+      const activeEl = activeLink ? navItemRefs.current[activeLink.path] : null;
+      if (container && activeEl) {
+        const containerRect = container.getBoundingClientRect();
+        const itemRect = activeEl.getBoundingClientRect();
+        setIndicator({
+          left: itemRect.left - containerRect.left + 12,
+          width: Math.max(20, itemRect.width - 24),
+          visible: true
+        });
+      } else {
+        setIndicator((prev) => ({ ...prev, visible: false }));
+      }
+    };
+
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [location.pathname]);
 
   // Dark aesthetic applies on the home hero and when scrolled
   const isDarkNav = isHome || isScrolled;
@@ -64,7 +98,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
           </Link>
 
           {/* Desktop Navigation Menu (Center) */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <div ref={navListRef} className="hidden lg:flex items-center gap-1 xl:gap-2 relative">
             {navLinks.map((link) => {
               const isActive =
                 location.pathname === link.path ||
@@ -74,6 +108,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
                 return (
                   <div
                     key={link.path}
+                    ref={(el) => { navItemRefs.current[link.path] = el; }}
                     className="relative"
                     onMouseEnter={() => setIsProductsMenuOpen(true)}
                     onMouseLeave={() => setIsProductsMenuOpen(false)}
@@ -97,10 +132,6 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
                           isProductsMenuOpen ? 'rotate-180' : ''
                         }`}
                       />
-
-                      {isActive && (
-                        <span className="absolute -bottom-1 left-3 right-3 h-[2.5px] bg-[#E51D24] rounded-full shadow-[0_0_8px_rgba(229,29,36,0.85)]" />
-                      )}
                     </NavLink>
 
                     {/* Hover Dropdown: 4 Product Category Headings */}
@@ -166,6 +197,7 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
               return (
                 <NavLink
                   key={link.path}
+                  ref={(el) => { navItemRefs.current[link.path] = el; }}
                   to={link.path}
                   className={`relative px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider transition-colors duration-200 flex items-center gap-1.5 font-heading ${
                     isActive
@@ -178,26 +210,32 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
                   }`}
                 >
                   <span>{link.name}</span>
-
-                  {/* Active indicator: Red underline matching reference mock */}
-                  {isActive && (
-                    <span className="absolute -bottom-1 left-3 right-3 h-[2.5px] bg-[#E51D24] rounded-full shadow-[0_0_8px_rgba(229,29,36,0.85)]" />
-                  )}
                 </NavLink>
               );
             })}
+
+            {/* Sliding Active Red Underline Indicator */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 h-[2.5px] bg-[#E51D24] rounded-full shadow-[0_0_8px_rgba(229,29,36,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                left: `${indicator.left}px`,
+                width: `${indicator.width}px`,
+                opacity: indicator.visible ? 1 : 0
+              }}
+            />
           </div>
 
           {/* Right Actions: Search, User, Cart (matching reference) + Consultation Button */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Search Icon */}
+            {/* Search Icon (hidden on mobile, preserved on desktop) */}
             <button
               type="button"
               onClick={() => {
                 const el = document.getElementById('san-pham');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`p-2 rounded-full transition-colors cursor-pointer ${
+              className={`hidden md:inline-flex items-center justify-center p-2 rounded-full transition-colors cursor-pointer ${
                 isDarkNav
                   ? 'text-white/80 hover:text-white hover:bg-white/10'
                   : 'text-revox-dark hover:text-revox-red hover:bg-revox-light'

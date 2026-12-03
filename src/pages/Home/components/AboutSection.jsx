@@ -123,9 +123,84 @@ export const AboutSection = () => {
   const [activeTab, setActiveTab] = useState(0);
   const currentTab = solutionTabs[activeTab];
 
+  const mobileEditorialPoints = [
+    {
+      num: '01',
+      title: 'Phục hồi chuẩn OEM',
+      desc: 'Tái tạo bề mặt da và nhựa nội thất.',
+    },
+    {
+      num: '02',
+      title: 'Bảo vệ bề mặt',
+      desc: 'Tăng độ bền và khả năng bám dính.',
+    },
+    {
+      num: '03',
+      title: 'Giải pháp đồng bộ',
+      desc: 'Vật tư và quy trình thi công chuyên nghiệp.',
+    },
+  ];
+
   return (
-    <section className="py-20 lg:py-28 bg-white relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-20 lg:py-28 bg-white relative overflow-hidden">
+      {/* Mobile-Only Clean White Editorial Layout (< 640px) */}
+      <div className="sm:hidden">
+        <div className="px-5 pb-4">
+          <Reveal variant="fade-left" duration={700}>
+            <h2 className="font-heading text-[20px] font-extrabold text-revox-dark tracking-tight leading-[1.3]">
+              Không chỉ là sơn. Đó là nghệ thuật phục hồi.
+            </h2>
+            <p className="mt-2 text-[12.5px] text-revox-neutral-dark leading-relaxed font-normal">
+              Giải pháp chuyên sâu cho từng bề mặt nội thất ô&nbsp;tô.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* Soft Framed Studio Visual */}
+        <Reveal variant="fade-left" delay={120} duration={750}>
+          <div className="px-5 pb-2">
+            <div className="relative w-full aspect-[4/3] rounded-[22px] bg-revox-dark overflow-hidden shadow-[0_14px_32px_rgba(15,23,42,0.14)] ring-1 ring-black/5">
+              <img
+                src={currentTab.image}
+                alt={currentTab.alt}
+                className="w-full h-full object-cover object-[50%_20%]"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = '/images/about/revox-solution-hero.jpg';
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/5"
+              />
+            </div>
+          </div>
+        </Reveal>
+
+        {/* 3 Numbered Editorial Rows */}
+        <div className="px-5 pt-1 divide-y divide-revox-neutral-border/70">
+          {mobileEditorialPoints.map((item, idx) => (
+            <Reveal key={item.num} variant="fade-left" delay={160 + idx * 70} duration={700}>
+              <div className="py-4 flex items-start gap-3.5">
+                <span className="font-heading text-[20px] font-bold text-revox-red leading-none w-8 shrink-0 pt-0.5">
+                  {item.num}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-heading text-[14px] font-bold text-revox-dark leading-snug">
+                    {item.title}
+                  </h4>
+                  <p className="text-[12.5px] text-revox-neutral-dark mt-0.5 leading-relaxed font-normal">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop Layout (>= 640px) — 100% preserved */}
+      <div className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
           {/* Left Column: Clean Full-Frame Visual + 4 Tabs */}

@@ -1,15 +1,73 @@
 import React from 'react';
-import { Eye, Sun, Sparkles, Layers } from 'lucide-react';
+import { Eye, Sun, Sparkles, Layers, Palette } from 'lucide-react';
 import { Reveal } from '../../../components/common/Reveal';
 import { harmonyFactors } from '../../../data/solutionsData';
+
+const mobileHarmonyCards = [
+  { icon: Palette, title: 'Màu sắc', desc: 'Đồng nhất' },
+  { icon: Eye, title: 'Độ mờ', desc: 'Tự nhiên' },
+  { icon: Layers, title: 'Vân da', desc: 'Nguyên bản' },
+];
 
 export const DetailHarmonySection = () => {
   const icons = [Sun, Eye, Layers];
 
   return (
-    <section id="details" className="py-20 bg-revox-light relative overflow-hidden border-b border-revox-neutral-border/60">
+    <section id="details" className="py-10 sm:py-20 bg-revox-light relative overflow-hidden border-b border-revox-neutral-border/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+        {/* Mobile-Only Centered Visual + 3 Mini-Cards Layout (< 640px) */}
+        <div className="sm:hidden space-y-4">
+          <Reveal variant="fade-up">
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-revox-red font-heading">
+                TIÊU CHUẨN HOÀN THIỆN
+              </div>
+              <h2 className="mt-1.5 font-heading text-[21px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal]">
+                Hoàn thiện đến từng chi tiết.
+              </h2>
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-up" delay={100}>
+            <div className="rounded-[22px] overflow-hidden shadow-[0_14px_32px_rgba(15,23,42,0.12)] ring-1 ring-black/5 bg-white aspect-[4/3]">
+              <img
+                src="/images/home/detail-harmony-door.jpg"
+                alt="Cận cảnh vân da, vân nhựa và đường chỉ khâu trên tapi cửa hoàn thiện độ mờ Satin OEM"
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = '/images/home/finish2-640.webp';
+                }}
+              />
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-up" delay={160}>
+            <div className="grid grid-cols-3 gap-2.5">
+              {mobileHarmonyCards.map((card) => {
+                const CardIcon = card.icon;
+                return (
+                  <div
+                    key={card.title}
+                    className="bg-white rounded-2xl border border-revox-neutral-border/80 shadow-sm p-3 flex flex-col items-start"
+                  >
+                    <CardIcon className="w-[18px] h-[18px] text-revox-red stroke-[1.9]" />
+                    <h4 className="font-sans text-[13.5px] font-semibold text-revox-dark leading-snug mt-2.5">
+                      {card.title}
+                    </h4>
+                    <p className="text-[11.5px] text-revox-neutral-dark mt-0.5 leading-snug">
+                      {card.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Desktop Layout (>= 640px) — 100% preserved */}
+        <div className="hidden sm:grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Left Column: Copy & 3 Harmony Criteria */}
           <div className="lg:col-span-6 space-y-6">
