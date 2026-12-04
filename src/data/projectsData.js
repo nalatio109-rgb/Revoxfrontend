@@ -1,77 +1,77 @@
 // REVOX Showcase Projects & Practical Gallery Data
 
-// 9 projects featured on Home Page (from reference index.html)
+// 9 projects featured on Home Page (synced 1:1 between visuals and captions)
 export const homeShowcaseProjects = [
   {
     id: "khoang-lai-den-kem",
     title: "Khoang lái đen & kem",
-    desc: "Phối màu tương phản cho khoang lái.",
+    desc: "Phối màu tương phản Đen & Kem sang trọng cho khoang lái.",
     category: "doi-mau",
     categoryName: "Đổi màu nội thất",
-    image: "/images/home/finish1-640.webp",
+    image: "/images/projects/bmw-after-beige.jpg",
     detailUrl: "/du-an/khoang-lai-den-kem"
   },
   {
     id: "vo-lang-noi-that-phoi-mau",
     title: "Vô lăng & nội thất phối màu",
-    desc: "Chi tiết tay lái và tapi trong cùng một tổng thể.",
+    desc: "Chi tiết tay lái và bảng táp-lô phối đỏ đen trong cùng một tổng thể.",
     category: "doi-mau",
     categoryName: "Đổi màu & Phối màu",
-    image: "/images/home/finish3-640.webp",
+    image: "/images/projects/bmw-before-red.jpg",
     detailUrl: "/du-an/vo-lang-noi-that-phoi-mau"
   },
   {
     id: "can-canh-be-mat-da",
     title: "Cận cảnh bề mặt da",
-    desc: "Hoàn thiện vân bề mặt và đường chỉ sau phục hồi.",
+    desc: "Hoàn thiện vân bề mặt da và đường chỉ may sắc nét sau phục hồi.",
     category: "phuc-hoi",
     categoryName: "Phục hồi vân da",
-    image: "/images/home/finish2-640.webp",
+    image: "/images/home/detail-harmony-door.jpg",
     detailUrl: "/du-an/can-canh-be-mat-da"
   },
   {
     id: "doi-mau-noi-that-truoc-sau",
-    title: "Đổi màu nội thất",
-    desc: "Góc nhìn trước và sau khi thay đổi màu toàn diện.",
+    title: "Đổi màu nội thất đồng bộ",
+    desc: "Thay đổi màu sắc toàn diện từ ghế da, táp-lô đến vô lăng và tapi cửa.",
     category: "doi-mau",
     categoryName: "Đổi màu nội thất",
-    image: "/images/color-change/before-after-01.jpg",
+    image: "/images/color-change/hero.jpg",
     detailUrl: "/du-an/doi-mau-noi-that-truoc-sau"
   },
   {
     id: "chi-tiet-ghe-va-tapi",
-    title: "Chi tiết ghế và tapi",
-    desc: "Tập trung vào sắc độ và độ liền mạch giữa da và nhựa.",
+    title: "Chi tiết tapi cửa da & nhựa",
+    desc: "Tập trung vào sắc độ và độ liền mạch giữa da và nhựa trên tapi cửa.",
     category: "chi-tiet",
     categoryName: "Hoàn thiện chi tiết",
-    image: "/images/color-change/before-after-02.jpg",
+    image: "/images/gia-cong/before-after-06.jpg",
     detailUrl: "/du-an/chi-tiet-ghe-va-tapi"
   },
   {
     id: "phoi-mau-khoang-xe",
-    title: "Phối màu khoang xe",
-    desc: "Một lựa chọn màu sắc sang trọng cho không gian nội thất.",
+    title: "Phối màu Bespoke cá nhân hóa",
+    desc: "Tùy biến màu sắc riêng biệt, cá tính cho chi tiết nhựa và ghế nội thất.",
     category: "doi-mau",
     categoryName: "Phối màu Bespoke",
-    image: "/images/color-change/before-after-03.jpg",
+    image: "/images/color-change/before-after-06.jpg",
     detailUrl: "/du-an/phoi-mau-khoang-xe"
   },
   {
     id: "khong-gian-thi-cong",
-    title: "Không gian thi công",
-    desc: "Hình ảnh thực tế trong quá trình xử lý và hoàn thiện tại xưởng.",
+    title: "Không gian thi công chuẩn xưởng",
+    desc: "Hình ảnh thực tế quá trình xử lý, pha màu và phun sơn tại xưởng REVOX.",
     category: "thuc-te",
     categoryName: "Hình ảnh thi công",
-    image: "/images/about/gallery-01.jpg",
+    image: "/images/solutions/garage-service.jpg",
     detailUrl: "/du-an/khong-gian-thi-cong"
   },
   {
     id: "goc-hoan-thien-noi-that",
-    title: "Góc hoàn thiện nội thất",
-    desc: "Quan sát chất liệu và độ mờ satin ở khoảng cách gần.",
+    title: "Khoang xe & trần nỉ đen mờ",
+    desc: "Hoàn thiện đồng bộ ghế da, tapi cửa và trần nỉ đen satin chuẩn OEM.",
     category: "chi-tiet",
     categoryName: "Chi tiết hoàn thiện",
-    image: "/images/about/gallery-03.jpg",
+    image: "/images/about/gallery-05.jpg",
     detailUrl: "/du-an/goc-hoan-thien-noi-that"
   },
   {

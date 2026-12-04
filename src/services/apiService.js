@@ -4,7 +4,9 @@
  * Tự động đồng bộ và có cơ chế fallback sang localStorage khi server offline.
  */
 
-const API_BASE = '/api';
+const DEFAULT_BACKEND_ORIGIN = 'https://revoxbackend-production.up.railway.app';
+const rawApiUrl = (import.meta.env.VITE_API_URL || `${DEFAULT_BACKEND_ORIGIN}/api`).trim().replace(/\/+$/, '');
+const API_BASE = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 const LEGACY_PRODUCTS_KEY = "revox_products_catalogue";
 
@@ -13,7 +15,8 @@ const STORAGE_KEYS = {
   QUOTES: "revox_quote_requests",
   CONTACTS: "revox_contact_messages",
   NEWSLETTER: "revox_newsletter_subs",
-  PRODUCTS: "revox_dynamic_products"
+  PRODUCTS: "revox_dynamic_products",
+  REVIEWS: "revox_customer_reviews"
 };
 
 export const PRODUCT_CATEGORY_OPTIONS = [
@@ -567,5 +570,91 @@ export const apiService = {
     const nextList = current.filter((p) => p.id !== id && p._id !== id);
     writeLocalProducts(nextList);
     return { success: true, source: syncedApi ? 'api' : 'local', data: nextList };
+  },
+
+  /**
+   * 9. Đánh giá từ khách hàng & đối tác (Công khai - bất kỳ ai cũng gửi được)
+   */
+  getReviewsSync() {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.REVIEWS);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async getReviews() {
+    const localList = this.getReviewsSync();
+    try {
+      const res = await fetch(`${API_BASE}/reviews`);
+      if (res.ok) {
+        const json = await res.json();
+        const remoteList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : null);
+        if (remoteList !== null) {
+          // Merge remote + any unsynced local items by id
+          const remoteIds = new Set(remoteList.map((r) => r.id));
+          const merged = [...remoteList, ...localList.filter((r) => !remoteIds.has(r.id))];
+          try {
+            localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(merged));
+          } catch {
+            // ignore storage quota errors
+          }
+          return merged;
+        }
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback getReviews to localStorage:', err.message);
+    }
+    return localList;
+  },
+
+  async submitReview(payload) {
+    const cleanReview = {
+      id: `REV-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      author: String(payload?.author || '').trim(),
+      role: String(payload?.role || '').trim() || 'Khách hàng REVOX',
+      carTagged: String(payload?.carTagged || '').trim() || 'Trải nghiệm REVOX',
+      rating: Math.min(5, Math.max(1, Math.round(Number(payload?.rating) || 5))),
+      quote: String(payload?.quote || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+
+    const currentLocal = this.getReviewsSync();
+    try {
+      const res = await fetch(`${API_BASE}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cleanReview)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const saved = json.data || cleanReview;
+        const nextList = [saved, ...currentLocal.filter((r) => r.id !== saved.id)];
+        try {
+          localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(nextList));
+        } catch {
+          // ignore
+        }
+        return { success: true, source: 'api', data: saved, message: json.message || 'Cảm ơn bạn đã gửi đánh giá!' };
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback submitReview to localStorage:', err.message);
+    }
+
+    const nextList = [cleanReview, ...currentLocal];
+    try {
+      localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(nextList));
+    } catch {
+      // ignore
+    }
+    return {
+      success: true,
+      source: 'local',
+      data: cleanReview,
+      message: 'Cảm ơn bạn đã gửi đánh giá cho REVOX!'
+    };
   }
 };

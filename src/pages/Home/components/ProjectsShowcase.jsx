@@ -33,25 +33,25 @@ export const ProjectsShowcase = () => {
             <h2 className="text-[21px] sm:text-4xl font-extrabold text-white tracking-tight leading-snug sm:leading-tight [text-wrap:normal]">
               Dự án &amp; hình ảnh hoàn thiện.
             </h2>
-            <p className="mt-2 sm:mt-3 text-[12.5px] sm:text-base text-revox-neutral leading-relaxed">
+            <p className="hidden sm:block mt-3 text-base text-revox-neutral leading-relaxed">
               Chín góc nhìn được chọn từ thư viện hình ảnh REVOX. Xem đầy đủ dự án và ảnh liên quan trên trang Dự án.
             </p>
           </Reveal>
 
-          <Reveal variant="fade-left">
+          <Reveal variant="fade-left" className="hidden sm:block">
             <Link
               to="/du-an"
-              className="inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-full text-[12px] sm:text-xs font-bold text-white bg-revox-red hover:bg-revox-red-hover transition-all duration-300 shadow-red-glow shrink-0 self-start md:self-auto group hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold text-white bg-revox-red hover:bg-revox-red-hover transition-all duration-300 shadow-red-glow shrink-0 self-start md:self-auto group hover:-translate-y-0.5"
             >
               <span>Xem tất cả dự án</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1.5 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
             </Link>
           </Reveal>
         </div>
 
         {/* Hero Interactive Case Study with Slider */}
         <Reveal variant="zoom-in" delay={150}>
-          <div className="mb-10 sm:mb-14 bg-revox-dark-surface rounded-3xl p-2.5 sm:p-8 border border-white/10 shadow-dark-glow">
+          <div className="mb-10 sm:mb-14 bg-transparent sm:bg-revox-dark-surface rounded-none sm:rounded-3xl p-0 sm:p-8 border-0 sm:border sm:border-white/10 shadow-none sm:shadow-dark-glow">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
               
               {/* Interactive Before/After Slider (7 cols) */}
@@ -66,7 +66,7 @@ export const ProjectsShowcase = () => {
               </div>
 
               {/* Project Details (5 cols) */}
-              <div className="lg:col-span-5 space-y-2.5 sm:space-y-4 px-2.5 pb-3 sm:p-0">
+              <div className="lg:col-span-5 space-y-2.5 sm:space-y-4">
                 <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/10 text-[11px] sm:text-xs font-semibold text-white/90 border border-white/15">
                   <Sparkles className="w-3.5 h-3.5 text-revox-red" />
                   <span>Khoang lái tương phản Đen &amp; Kem</span>
@@ -95,10 +95,121 @@ export const ProjectsShowcase = () => {
           </div>
         </Reveal>
 
-        {/* 9 Projects Grid */}
+        {/* Mobile-Only 2-Column Masonry Gallery (< 640px) — near edge-to-edge */}
+        <div className="sm:hidden -mx-3">
+          <div className="grid grid-cols-2 gap-2 items-start">
+            {/* Left Masonry Column: Tall, Medium, Tall, Medium */}
+            <div className="space-y-2">
+              {[0, 2, 4, 6].map((idx, pos) => {
+                const item = homeShowcaseProjects[idx];
+                if (!item) return null;
+                const isTall = pos % 2 === 0;
+                return (
+                  <Reveal key={item.id} variant="fade-up" delay={pos * 60}>
+                    <Link
+                      to="/du-an"
+                      className="block bg-revox-dark-surface rounded-2xl overflow-hidden border border-white/10 shadow-lg active:scale-[0.98] transition-transform"
+                    >
+                      <div className={`w-full overflow-hidden bg-black/40 ${isTall ? 'aspect-[3/4]' : 'aspect-[4/3.5]'}`}>
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = '/images/gia-cong/before-after-01.jpg';
+                          }}
+                        />
+                      </div>
+                      <div className="p-3">
+                        <h3 className="font-sans font-semibold text-[13.5px] text-white leading-snug line-clamp-2">
+                          {item.title}
+                        </h3>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#E51D24]">
+                          <span>Xem dự án</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            {/* Right Masonry Column: Medium, Tall, Medium, Tall */}
+            <div className="space-y-2">
+              {[1, 3, 5, 7].map((idx, pos) => {
+                const item = homeShowcaseProjects[idx];
+                if (!item) return null;
+                const isTall = pos % 2 === 1;
+                return (
+                  <Reveal key={item.id} variant="fade-up" delay={pos * 60 + 40}>
+                    <Link
+                      to="/du-an"
+                      className="block bg-revox-dark-surface rounded-2xl overflow-hidden border border-white/10 shadow-lg active:scale-[0.98] transition-transform"
+                    >
+                      <div className={`w-full overflow-hidden bg-black/40 ${isTall ? 'aspect-[3/4]' : 'aspect-[4/3.5]'}`}>
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = '/images/gia-cong/before-after-01.jpg';
+                          }}
+                        />
+                      </div>
+                      <div className="p-3">
+                        <h3 className="font-sans font-semibold text-[13.5px] text-white leading-snug line-clamp-2">
+                          {item.title}
+                        </h3>
+                        <span className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#E51D24]">
+                          <span>Xem dự án</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 9th Card Full-Width Finale so Masonry Ends Evenly */}
+          {homeShowcaseProjects[8] && (
+            <Reveal variant="fade-up" delay={120} className="mt-2">
+              <Link
+                to="/du-an"
+                className="block bg-revox-dark-surface rounded-2xl overflow-hidden border border-white/10 shadow-lg active:scale-[0.98] transition-transform"
+              >
+                <div className="w-full aspect-[16/9] overflow-hidden bg-black/40">
+                  <img
+                    src={homeShowcaseProjects[8].image}
+                    alt={homeShowcaseProjects[8].title}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-3.5 flex items-center justify-between gap-3">
+                  <h3 className="font-sans font-semibold text-[14px] text-white leading-snug">
+                    {homeShowcaseProjects[8].title}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#E51D24] shrink-0">
+                    <span>Xem dự án</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          )}
+        </div>
+
+        {/* Desktop 9 Projects Grid (>= 640px) — 100% preserved */}
         <StaggerContainer
           staggerDelay={80}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
           {homeShowcaseProjects.map((item) => (
             <article
@@ -126,14 +237,14 @@ export const ProjectsShowcase = () => {
                 </div>
               </div>
 
-              <div className="p-3.5 sm:p-5 flex flex-col flex-1">
-                <h3 className="font-sans sm:font-heading font-semibold sm:font-bold text-[14.5px] sm:text-base text-white group-hover:text-revox-red transition-colors mb-1 sm:mb-1.5">
+              <div className="p-5 flex flex-col flex-1">
+                <h3 className="font-bold text-base text-white group-hover:text-revox-red transition-colors mb-1.5">
                   {item.title}
                 </h3>
-                <p className="text-[12px] sm:text-xs text-revox-neutral line-clamp-2 leading-relaxed flex-1">
+                <p className="text-xs text-revox-neutral line-clamp-2 leading-relaxed flex-1">
                   {item.desc}
                 </p>
-                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-white/10 flex items-center justify-between text-[12px] sm:text-xs font-semibold text-revox-red group-hover:text-white transition-colors">
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-revox-red group-hover:text-white transition-colors">
                   <Link to="/du-an" className="inline-flex items-center gap-1">
                     <span>Xem dự án</span>
                     <ArrowRight className="w-3.5 h-3.5" />

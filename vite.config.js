@@ -9,8 +9,9 @@ export default defineConfig({
     open: false,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://revoxbackend-production.up.railway.app',
         changeOrigin: true,
+        secure: true,
       },
     },
   },
