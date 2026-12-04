@@ -15,10 +15,14 @@ import {
   Trash2,
   ExternalLink,
   Star,
-  AlertTriangle
+  AlertTriangle,
+  MessageSquare,
+  Play,
+  X
 } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { useProducts } from '../../hooks/useProducts';
+import { useReviews } from '../../hooks/useReviews';
 import { AuthModal } from '../../components/auth/AuthModal';
 import { ProductFormPanel } from './components/ProductFormPanel';
 
@@ -27,19 +31,23 @@ const DEFAULT_PRODUCT_IMAGE = '/images/products/home/revox-vpl-4kg-800.webp';
 export const AdminDashboardPage = () => {
   const [currentUser, setCurrentUser] = useState(() => apiService.getCurrentUser());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('products'); // 'products' | 'consultations' | 'quotes'
+  const [activeTab, setActiveTab] = useState('products'); // 'products' | 'consultations' | 'quotes' | 'reviews'
   const [consultations, setConsultations] = useState([]);
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [productCategoryFilter, setProductCategoryFilter] = useState('all');
+  const [reviewRatingFilter, setReviewRatingFilter] = useState('all');
 
-  // Product CRUD states
+  // Product & Review management states (live-synced with Storefront)
   const { products, categories, refreshProducts } = useProducts();
+  const { reviews, refreshReviews } = useReviews();
   const [isProductFormOpen, setIsProductFormOpen] = useState(true);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(null);
+  const [deletingReview, setDeletingReview] = useState(null);
+  const [previewMedia, setPreviewMedia] = useState(null);
   const [toast, setToast] = useState(null);
   const productFormRef = useRef(null);
 
@@ -59,6 +67,7 @@ export const AdminDashboardPage = () => {
       const [cData, qData] = await Promise.all([
         apiService.getConsultations(),
         apiService.getQuotes(),
+        refreshReviews(),
         refreshProducts()
       ]);
       setConsultations(cData || []);
@@ -139,6 +148,15 @@ export const AdminDashboardPage = () => {
     showToast(`Đã xóa sản phẩm "${name}" (${code}).`);
   };
 
+  const handleConfirmDeleteReview = async () => {
+    if (!deletingReview) return;
+    const targetId = deletingReview.id || deletingReview._id;
+    const authorName = deletingReview.author || 'Khách hàng';
+    await apiService.deleteReview(targetId);
+    setDeletingReview(null);
+    showToast(`Đã xóa đánh giá của "${authorName}".`);
+  };
+
   const handleExportData = () => {
     const dataToExport = {
       products,
@@ -196,14 +214,34 @@ export const AdminDashboardPage = () => {
     });
   }, [products, searchQuery, productCategoryFilter]);
 
+  const filteredReviews = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return reviews.filter((item) => {
+      const ratingNum = Math.min(5, Math.max(1, Number(item.rating) || 5));
+      const matchesRating =
+        reviewRatingFilter === 'all' || String(ratingNum) === reviewRatingFilter;
+      const matchesSearch =
+        !q ||
+        (item.author || '').toLowerCase().includes(q) ||
+        (item.quote || '').toLowerCase().includes(q) ||
+        (item.role || '').toLowerCase().includes(q);
+      return matchesRating && matchesSearch;
+    });
+  }, [reviews, searchQuery, reviewRatingFilter]);
+
   const pendingConsultationsCount = consultations.filter((c) => c.status === 'pending').length;
   const featuredProductsCount = products.filter((p) => p.isFeatured).length;
+  const averageReviewRating = reviews.length
+    ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1)
+    : null;
 
   const searchPlaceholder =
     activeTab === 'products'
       ? 'Tìm mã SP, tên, bề mặt...'
       : activeTab === 'quotes'
       ? 'Tìm người liên hệ, garage, SĐT...'
+      : activeTab === 'reviews'
+      ? 'Tìm tên khách, nội dung đánh giá...'
       : 'Tìm tên, SĐT, dòng xe...';
 
   if (!currentUser) {
@@ -326,6 +364,30 @@ export const AdminDashboardPage = () => {
                   <FileText className="w-6 h-6" />
                 </div>
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('reviews');
+                  setSearchQuery('');
+                }}
+                className={`w-full text-left bg-white p-5 rounded-2xl border shadow-sm flex items-center justify-between transition cursor-pointer ${
+                  activeTab === 'reviews'
+                    ? 'border-revox-red ring-2 ring-red-100'
+                    : 'border-slate-200/80 hover:border-slate-300'
+                }`}
+              >
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Đánh giá khách hàng</p>
+                  <p className="text-2xl font-black text-slate-900 mt-1">{reviews.length}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {averageReviewRating ? `Trung bình ${averageReviewRating} / 5 sao` : 'Chỉ xem & xóa'}
+                  </p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center font-bold shrink-0">
+                  <MessageSquare className="w-6 h-6" />
+                </div>
+              </button>
             </div>
 
             {/* Bottom Logout Button */}
@@ -381,10 +443,15 @@ export const AdminDashboardPage = () => {
                     </span>
                   )}
                 </div>
-              ) : (
+              ) : activeTab === 'quotes' ? (
                 <div className="px-4 py-2 rounded-xl text-xs font-bold bg-revox-red text-white shadow-sm inline-flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5" />
                   <span>Báo giá đối tác ({quotes.length})</span>
+                </div>
+              ) : (
+                <div className="px-4 py-2 rounded-xl text-xs font-bold bg-revox-red text-white shadow-sm inline-flex items-center gap-2">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Đánh giá khách hàng ({reviews.length})</span>
                 </div>
               )}
             </div>
@@ -426,6 +493,21 @@ export const AdminDashboardPage = () => {
                   <option value="pending">Chờ gọi điện</option>
                   <option value="contacted">Đã liên hệ</option>
                   <option value="completed">Đã hoàn thành</option>
+                </select>
+              )}
+
+              {activeTab === 'reviews' && (
+                <select
+                  value={reviewRatingFilter}
+                  onChange={(e) => setReviewRatingFilter(e.target.value)}
+                  className="py-1.5 px-3 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-700 focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Tất cả số sao</option>
+                  <option value="5">5 sao</option>
+                  <option value="4">4 sao</option>
+                  <option value="3">3 sao</option>
+                  <option value="2">2 sao</option>
+                  <option value="1">1 sao</option>
                 </select>
               )}
             </div>
@@ -681,7 +763,7 @@ export const AdminDashboardPage = () => {
                 </table>
               )}
             </div>
-          ) : (
+          ) : activeTab === 'quotes' ? (
             <div className="overflow-x-auto">
               {filteredQuotes.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 text-xs">
@@ -726,6 +808,127 @@ export const AdminDashboardPage = () => {
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              {filteredReviews.length === 0 ? (
+                <div className="py-12 text-center text-slate-400 text-xs">
+                  Chưa có đánh giá nào từ khách hàng.
+                </div>
+              ) : (
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
+                      <th className="py-3 px-4">Thời gian</th>
+                      <th className="py-3 px-4">Khách hàng</th>
+                      <th className="py-3 px-4">Số sao</th>
+                      <th className="py-3 px-4">Nội dung đánh giá</th>
+                      <th className="py-3 px-4">Ảnh / Video</th>
+                      <th className="py-3 px-4 text-right">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                    {filteredReviews.map((review) => {
+                      const starCount = Math.min(5, Math.max(1, Number(review.rating) || 5));
+                      const mediaItems = Array.isArray(review.media) ? review.media.filter((m) => m?.url) : [];
+                      return (
+                        <tr key={review._id || review.id} className="hover:bg-slate-50/70 transition align-top">
+                          <td className="py-3.5 px-4 text-[11px] text-slate-400 whitespace-nowrap">
+                            {review.createdAt
+                              ? new Date(review.createdAt).toLocaleString('vi-VN', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric'
+                                })
+                              : '—'}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 uppercase">
+                                {(review.author || 'K').charAt(0)}
+                              </div>
+                              <div>
+                                <p className="font-bold text-slate-900">{review.author}</p>
+                                <p className="text-[11px] text-slate-400">{review.role || 'Khách hàng REVOX'}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`w-3.5 h-3.5 ${
+                                    s <= starCount
+                                      ? 'text-amber-500 fill-amber-500'
+                                      : 'text-slate-200 fill-slate-200'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 max-w-md">
+                            <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                              "{review.quote}"
+                            </p>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            {mediaItems.length === 0 ? (
+                              <span className="text-[11px] text-slate-400">Không có</span>
+                            ) : (
+                              <div className="flex flex-wrap gap-1.5 max-w-[200px]">
+                                {mediaItems.map((m, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => setPreviewMedia(m)}
+                                    className="relative w-11 h-11 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 hover:border-revox-red transition cursor-pointer shrink-0"
+                                    title={m.type === 'video' ? 'Xem video' : 'Xem ảnh'}
+                                  >
+                                    {m.type === 'video' ? (
+                                      <>
+                                        <video
+                                          src={m.url}
+                                          muted
+                                          playsInline
+                                          preload="metadata"
+                                          className="w-full h-full object-cover"
+                                        />
+                                        <span className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                                          <Play className="w-3.5 h-3.5 text-white fill-white ml-0.5" />
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <img
+                                        src={m.url}
+                                        alt={`Media ${idx + 1}`}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    )}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setDeletingReview(review)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-revox-red text-revox-red hover:text-white font-bold text-[11px] transition cursor-pointer"
+                              title="Xóa đánh giá này"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Xóa</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               )}
@@ -776,6 +979,86 @@ export const AdminDashboardPage = () => {
                 <span>Xóa sản phẩm</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Delete Review Confirmation Modal */}
+      {deletingReview && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeletingReview(null);
+          }}
+        >
+          <div className="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-red-50 text-revox-red flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black text-slate-900">Xác nhận xóa đánh giá</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Bạn có chắc chắn muốn xóa đánh giá của{' '}
+                  <strong className="text-slate-900">{deletingReview.author}</strong>? Hành động này không thể hoàn tác.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletingReview(null)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteReview}
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-revox-red hover:bg-revox-red-hover text-white shadow-red-glow transition inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Xóa đánh giá</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Media Lightbox Preview (Review Photos & Videos) */}
+      {previewMedia && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setPreviewMedia(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewMedia(null)}
+            aria-label="Đóng xem trước"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-revox-red text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div
+            className="max-w-4xl max-h-[85vh] w-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {previewMedia.type === 'video' ? (
+              <video
+                src={previewMedia.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl bg-black"
+              />
+            ) : (
+              <img
+                src={previewMedia.url}
+                alt="Xem ảnh đánh giá khách hàng"
+                className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain"
+              />
+            )}
           </div>
         </div>
       )}

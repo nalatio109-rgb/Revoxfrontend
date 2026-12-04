@@ -10,8 +10,105 @@ export const KnowledgePreview = () => {
   const sideArticles = articlesData.slice(1, 4);
 
   return (
-    <section className="py-20 lg:py-28 bg-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-20 lg:py-28 bg-white relative">
+      {/* Mobile-Only Magazine Poster + Horizontal Swipe Strip (< 640px) */}
+      <div className="sm:hidden px-4">
+        <Reveal variant="fade-up" duration={650}>
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <div className="min-w-0">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-revox-red block mb-1">
+                Cẩm nang kỹ thuật
+              </span>
+              <h2 className="text-[21px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal]">
+                Kiến thức sơn nội thất
+              </h2>
+            </div>
+            <Link
+              to="/kien-thuc"
+              className="inline-flex items-center gap-1 text-[12.5px] font-bold text-revox-red shrink-0 whitespace-nowrap pb-0.5"
+            >
+              <span>Tất cả</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </Reveal>
+
+        {/* Featured Article Cinematic Overlay Card */}
+        {featuredArticle && (
+          <Reveal variant="fade-up" delay={60} duration={700}>
+            <Link
+              to={`/kien-thuc/${featuredArticle.id}`}
+              className="block relative rounded-2xl overflow-hidden aspect-[16/10] bg-revox-dark shadow-md mb-3.5 group"
+            >
+              <img
+                src={featuredArticle.image}
+                alt={featuredArticle.title}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/35 to-black/10 pointer-events-none" />
+
+              <div className="absolute top-3 left-3">
+                <span className="bg-revox-red text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                  {featuredArticle.categoryName}
+                </span>
+              </div>
+
+              <div className="absolute inset-x-0 bottom-0 p-3.5">
+                <h3 className="text-[15px] font-bold text-white leading-snug line-clamp-2">
+                  {featuredArticle.title}
+                </h3>
+                <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-white/80">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-revox-red" />
+                    {featuredArticle.readTime}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-white">
+                    Đọc ngay <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </Reveal>
+        )}
+
+        {/* Horizontal Swipe Strip for Side Articles */}
+        <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
+          {sideArticles.map((article) => (
+            <Link
+              key={article.id}
+              to={`/kien-thuc/${article.id}`}
+              className="w-[215px] shrink-0 snap-start bg-[#F7F8FA] rounded-2xl overflow-hidden border border-revox-neutral-border/70 flex flex-col active:scale-[0.99] transition-transform"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden bg-revox-light">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-2.5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-revox-red block mb-1">
+                    {article.categoryName || 'Kỹ thuật'}
+                  </span>
+                  <h4 className="text-[13px] font-bold text-revox-dark leading-snug line-clamp-2">
+                    {article.title}
+                  </h4>
+                </div>
+                <div className="flex items-center gap-1.5 text-[10.5px] text-revox-neutral-dark mt-2">
+                  <Calendar className="w-3 h-3 text-revox-neutral-dark/70" />
+                  <span>{article.publishedAt}</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop Layout (>= 640px) — 100% Unchanged */}
+      <div className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -132,8 +229,8 @@ export const KnowledgePreview = () => {
           </div>
 
         </div>
-
       </div>
     </section>
   );
 };
+

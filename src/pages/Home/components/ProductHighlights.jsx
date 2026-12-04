@@ -51,7 +51,7 @@ export const ProductHighlights = () => {
                 REVOX / ENGINEERING
               </span>
               <h2 className="mt-2.5 font-heading text-[22px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal]">
-                5 tiêu chuẩn tạo nên chất lượng.
+                5 tiêu chuẩn tạo nên chất lượng
               </h2>
             </div>
           </Reveal>
@@ -70,36 +70,36 @@ export const ProductHighlights = () => {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" delay={160}>
-            <div className="grid grid-cols-2 gap-3">
+          <Reveal variant="fade-up" delay={160} className="!mt-2">
+            <div className="grid grid-cols-2 gap-2">
               {mobileStandardCards.map((card) => (
                 <div
                   key={card.num}
-                  className="bg-white rounded-2xl border border-revox-neutral-border/70 shadow-sm p-4 flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-revox-neutral-border/70 shadow-sm p-3.5 flex flex-col justify-start"
                 >
-                  <span className="font-heading text-[20px] font-bold text-revox-red leading-none">
+                  <span className="font-heading text-[19px] font-bold text-revox-red leading-none">
                     {card.num}
                   </span>
-                  <div className="mt-3">
-                    <h4 className="font-sans text-[14px] font-semibold text-revox-dark leading-snug">
+                  <div className="mt-2">
+                    <h4 className="font-sans text-[13.5px] font-semibold text-revox-dark leading-snug">
                       {card.title}
                     </h4>
-                    <p className="text-[12px] text-revox-neutral-dark mt-1 leading-snug">
+                    <p className="text-[12px] text-revox-neutral-dark mt-0.5 leading-snug">
                       {card.desc}
                     </p>
                   </div>
                 </div>
               ))}
 
-              {/* Card 05: Full-Width Dark Anchor Card */}
-              <div className="col-span-2 rounded-2xl bg-[#11151E] text-white p-4 shadow-md border border-white/10">
-                <span className="font-heading text-[20px] font-bold text-[#E51D24] leading-none">
+              {/* Card 05: Full-Width Graphite Gray Anchor Card */}
+              <div className="col-span-2 rounded-2xl bg-[#4B525E] text-white p-3.5 shadow-sm border border-white/10">
+                <span className="font-heading text-[19px] font-bold text-[#FF4B52] leading-none">
                   05
                 </span>
-                <h4 className="font-sans text-[14.5px] font-semibold text-white mt-2.5 leading-snug">
+                <h4 className="font-sans text-[14px] font-semibold text-white mt-2 leading-snug">
                   Đặc trị chảy dính nhựa
                 </h4>
-                <p className="text-[12px] text-white/75 mt-1 leading-relaxed">
+                <p className="text-[12px] text-white/85 mt-0.5 leading-relaxed">
                   Tái tạo bề mặt nhựa táp-lô bền bỉ, không tái phát bết dính.
                 </p>
               </div>

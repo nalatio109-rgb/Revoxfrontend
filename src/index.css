@@ -157,6 +157,26 @@
   animation-play-state: paused;
 }
 
+@keyframes revoxMarqueeLeftToRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.revox-marquee-track-ltr {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: revoxMarqueeLeftToRight var(--marquee-duration, 22s) linear infinite;
+}
+
+.revox-marquee-viewport:hover .revox-marquee-track-ltr {
+  animation-play-state: paused;
+}
+
 /* Smooth Directional Page Slide Transitions (releases transform on end so sticky works) */
 @keyframes revoxPageSlideFromRight {
   0% {
@@ -222,6 +242,6 @@
   main input[type="password"],
   main select,
   main textarea {
-    font-size: 16px;
+    font-size: 14px;
   }
 }

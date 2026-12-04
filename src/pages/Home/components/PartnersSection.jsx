@@ -1,8 +1,43 @@
-import React, { useState, useEffect } from 'react';
-import { Star, Send, CheckCircle2, MessageSquarePlus, X } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Star, Send, CheckCircle2, MessageSquarePlus, X, ImagePlus, Video, Play, Trash2 } from 'lucide-react';
 import { SectionHeading } from '../../../components/common/SectionHeading';
 import { Reveal } from '../../../components/common/Reveal';
 import { apiService } from '../../../services/apiService';
+import { useReviews } from '../../../hooks/useReviews';
+
+const MAX_MEDIA_ITEMS = 6;
+const MAX_VIDEO_MB = 10;
+
+const compressImageToDataUrl = (file, maxWidth = 1280, quality = 0.82) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / Math.max(img.width, img.height, 1));
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(reader.result);
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 
 const DEFAULT_TESTIMONIALS = [
   {
@@ -31,40 +66,91 @@ const RATING_LABELS = {
   5: 'Tuyệt vời'
 };
 
-const REVIEW_TOPICS = [
-  'Phục hồi da nội thất',
-  'Đổi màu nội thất',
-  'Sơn nhựa táp-lô',
-  'Vật tư REVOX',
-  'Đào tạo & Chuyển giao'
-];
-
 export const PartnersSection = () => {
-  const [userReviews, setUserReviews] = useState(() => apiService.getReviewsSync());
+  const { reviews: userReviews, setReviews: setUserReviews } = useReviews();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [author, setAuthor] = useState('');
-  const [role, setRole] = useState('');
-  const [carTagged, setCarTagged] = useState(REVIEW_TOPICS[0]);
   const [quote, setQuote] = useState('');
+  const [mediaList, setMediaList] = useState([]);
+  const [isProcessingMedia, setIsProcessingMedia] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
+  const [lightboxMedia, setLightboxMedia] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-    apiService.getReviews().then((list) => {
-      if (active && Array.isArray(list)) {
-        setUserReviews(list);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const imageInputRef = useRef(null);
+  const videoInputRef = useRef(null);
 
   const allTestimonials = [...userReviews, ...DEFAULT_TESTIMONIALS];
   const displayStar = hoverRating || rating;
+
+  const handleMediaFilesChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+
+    const remainingSlots = MAX_MEDIA_ITEMS - mediaList.length;
+    if (remainingSlots <= 0) {
+      setStatusMsg({
+        type: 'error',
+        text: `Bạn chỉ có thể đính kèm tối đa ${MAX_MEDIA_ITEMS} ảnh/video cho mỗi đánh giá.`
+      });
+      return;
+    }
+
+    setIsProcessingMedia(true);
+    setStatusMsg({ type: '', text: '' });
+
+    const added = [];
+    const warnings = [];
+
+    for (const file of files.slice(0, remainingSlots)) {
+      const isVideo = file.type.startsWith('video/');
+      const isImage = file.type.startsWith('image/');
+
+      if (!isImage && !isVideo) {
+        warnings.push(`"${file.name}" không phải tệp ảnh hoặc video.`);
+        continue;
+      }
+
+      if (isVideo) {
+        if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+          warnings.push(`Video "${file.name}" vượt quá ${MAX_VIDEO_MB}MB. Vui lòng chọn video ngắn hơn.`);
+          continue;
+        }
+        try {
+          const url = await readFileAsDataUrl(file);
+          added.push({ type: 'video', url, name: file.name });
+        } catch {
+          warnings.push(`Không thể đọc video "${file.name}".`);
+        }
+      } else {
+        try {
+          const url = await compressImageToDataUrl(file);
+          added.push({ type: 'image', url, name: file.name });
+        } catch {
+          warnings.push(`Không thể đọc ảnh "${file.name}".`);
+        }
+      }
+    }
+
+    if (files.length > remainingSlots) {
+      warnings.push(`Chỉ giữ tối đa ${MAX_MEDIA_ITEMS} tệp ảnh/video.`);
+    }
+
+    if (added.length > 0) {
+      setMediaList((prev) => [...prev, ...added].slice(0, MAX_MEDIA_ITEMS));
+    }
+    if (warnings.length > 0) {
+      setStatusMsg({ type: 'error', text: warnings[0] });
+    }
+    setIsProcessingMedia(false);
+  };
+
+  const handleRemoveMedia = (indexToRemove) => {
+    setMediaList((prev) => prev.filter((_, idx) => idx !== indexToRemove));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -86,17 +172,18 @@ export const PartnersSection = () => {
     try {
       const res = await apiService.submitReview({
         author: cleanAuthor,
-        role: role.trim() || 'Khách hàng REVOX',
-        carTagged,
+        role: 'Khách hàng REVOX',
+        carTagged: 'Khách hàng REVOX',
         rating,
-        quote: cleanQuote
+        quote: cleanQuote,
+        media: mediaList.map(({ type, url }) => ({ type, url }))
       });
 
       if (res.success && res.data) {
         setUserReviews((prev) => [res.data, ...prev.filter((item) => item.id !== res.data.id)]);
         setAuthor('');
-        setRole('');
         setQuote('');
+        setMediaList([]);
         setRating(5);
         setIsFormOpen(false);
         setStatusMsg({
@@ -136,6 +223,8 @@ export const PartnersSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
           {allTestimonials.map((t, index) => {
             const starCount = Math.min(5, Math.max(1, Number(t.rating) || 5));
+            const attachedMedia = Array.isArray(t.media) ? t.media.filter((m) => m?.url) : [];
+
             return (
               <Reveal
                 key={t.id || index}
@@ -162,9 +251,48 @@ export const PartnersSection = () => {
                     </span>
                   </div>
 
-                  <p className="text-[13px] sm:text-sm text-revox-dark/90 leading-relaxed italic mb-5 sm:mb-6">
+                  <p className="text-[13px] sm:text-sm text-revox-dark/90 leading-relaxed italic mb-4 sm:mb-5">
                     "{t.quote}"
                   </p>
+
+                  {/* Review Attached Images & Videos */}
+                  {attachedMedia.length > 0 && (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-5">
+                      {attachedMedia.map((item, mIdx) => (
+                        <button
+                          key={mIdx}
+                          type="button"
+                          onClick={() => setLightboxMedia(item)}
+                          className="relative aspect-square rounded-xl overflow-hidden bg-revox-dark border border-revox-neutral-border/70 group/media cursor-pointer"
+                          title={item.type === 'video' ? 'Xem video đánh giá' : 'Phóng to ảnh'}
+                        >
+                          {item.type === 'video' ? (
+                            <>
+                              <video
+                                src={item.url}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-black/35 group-hover/media:bg-black/20 transition-colors flex items-center justify-center">
+                                <span className="w-8 h-8 rounded-full bg-white/95 text-revox-red flex items-center justify-center shadow-md">
+                                  <Play className="w-3.5 h-3.5 fill-revox-red ml-0.5" />
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <img
+                              src={item.url}
+                              alt={`Ảnh đánh giá từ ${t.author}`}
+                              loading="lazy"
+                              className="w-full h-full object-cover group-hover/media:scale-105 transition-transform duration-300"
+                            />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3 pt-4 border-t border-revox-neutral-border/60">
@@ -279,59 +407,20 @@ export const PartnersSection = () => {
               </div>
 
               <form onSubmit={handleSubmit} className="mt-4 sm:mt-5 space-y-4">
-                {/* Quick Topic Pills */}
+                {/* Author Name */}
                 <div>
-                  <label className="block text-[11.5px] sm:text-xs font-bold text-revox-dark mb-2">
-                    Sản phẩm / Dịch vụ đã trải nghiệm
+                  <label htmlFor="review-author" className="block text-[11.5px] sm:text-xs font-bold text-revox-dark mb-1.5">
+                    Họ và tên <span className="text-revox-red">*</span>
                   </label>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {REVIEW_TOPICS.map((topic) => (
-                      <button
-                        key={topic}
-                        type="button"
-                        onClick={() => setCarTagged(topic)}
-                        className={`px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-semibold border transition-all cursor-pointer ${
-                          carTagged === topic
-                            ? 'bg-revox-red text-white border-revox-red shadow-sm'
-                            : 'bg-revox-light/80 text-revox-dark border-revox-neutral-border hover:border-revox-red/40'
-                        }`}
-                      >
-                        {topic}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Name & Role / Car Model */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <div>
-                    <label htmlFor="review-author" className="block text-[11.5px] sm:text-xs font-bold text-revox-dark mb-1.5">
-                      Họ và tên <span className="text-revox-red">*</span>
-                    </label>
-                    <input
-                      id="review-author"
-                      type="text"
-                      required
-                      value={author}
-                      onChange={(e) => setAuthor(e.target.value)}
-                      placeholder="VD: Anh Nguyễn Minh Tuấn"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-revox-light/60 border border-revox-neutral-border text-sm text-revox-dark placeholder:text-revox-neutral-dark/60 focus:outline-none focus:bg-white focus:border-revox-red transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="review-role" className="block text-[11.5px] sm:text-xs font-bold text-revox-dark mb-1.5">
-                      Xưởng / Dòng xe <span className="text-revox-neutral-dark font-normal">(không bắt buộc)</span>
-                    </label>
-                    <input
-                      id="review-role"
-                      type="text"
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      placeholder="VD: Chủ xe Mercedes C300 / Auto Detailing"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-revox-light/60 border border-revox-neutral-border text-sm text-revox-dark placeholder:text-revox-neutral-dark/60 focus:outline-none focus:bg-white focus:border-revox-red transition-colors"
-                    />
-                  </div>
+                  <input
+                    id="review-author"
+                    type="text"
+                    required
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                    placeholder="VD: Anh Nguyễn Minh Tuấn"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-revox-light/60 border border-revox-neutral-border text-sm text-revox-dark placeholder:text-revox-neutral-dark/60 focus:outline-none focus:bg-white focus:border-revox-red transition-colors"
+                  />
                 </div>
 
                 {/* Review Content */}
@@ -348,6 +437,111 @@ export const PartnersSection = () => {
                     placeholder="Chia sẻ cảm nhận của bạn về chất lượng sơn, độ bám dính, mùi hay dịch vụ hỗ trợ của REVOX..."
                     className="w-full px-3.5 py-2.5 rounded-xl bg-revox-light/60 border border-revox-neutral-border text-sm text-revox-dark placeholder:text-revox-neutral-dark/60 focus:outline-none focus:bg-white focus:border-revox-red transition-colors resize-none"
                   />
+                </div>
+
+                {/* Local Multi-Image & Video Uploader */}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <label className="block text-[11.5px] sm:text-xs font-bold text-revox-dark">
+                      Thêm hình ảnh / video thực tế{' '}
+                      <span className="text-revox-neutral-dark font-normal">
+                        ({mediaList.length}/{MAX_MEDIA_ITEMS})
+                      </span>
+                    </label>
+                    <span className="text-[11px] text-revox-neutral-dark">
+                      Chọn nhiều ảnh hoặc video ≤ {MAX_VIDEO_MB}MB
+                    </span>
+                  </div>
+
+                  {/* Hidden Local File Inputs */}
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleMediaFilesChange}
+                    className="hidden"
+                  />
+                  <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/*"
+                    multiple
+                    onChange={handleMediaFilesChange}
+                    className="hidden"
+                  />
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={isProcessingMedia || mediaList.length >= MAX_MEDIA_ITEMS}
+                      onClick={() => imageInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-revox-dark bg-revox-light hover:bg-revox-red-light hover:text-revox-red border border-dashed border-revox-neutral-border hover:border-revox-red/50 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <ImagePlus className="w-4 h-4 text-revox-red" />
+                      <span>Chọn nhiều ảnh</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isProcessingMedia || mediaList.length >= MAX_MEDIA_ITEMS}
+                      onClick={() => videoInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-revox-dark bg-revox-light hover:bg-revox-red-light hover:text-revox-red border border-dashed border-revox-neutral-border hover:border-revox-red/50 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <Video className="w-4 h-4 text-revox-red" />
+                      <span>Thêm video</span>
+                    </button>
+
+                    {isProcessingMedia && (
+                      <span className="text-xs text-revox-neutral-dark font-medium">
+                        Đang xử lý tệp...
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Selected Media Preview Strip */}
+                  {mediaList.length > 0 && (
+                    <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                      {mediaList.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="relative aspect-square rounded-xl overflow-hidden bg-revox-dark border border-revox-neutral-border group/thumb"
+                        >
+                          {item.type === 'video' ? (
+                            <>
+                              <video
+                                src={item.url}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="pointer-events-none absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <span className="w-7 h-7 rounded-full bg-white/90 text-revox-red flex items-center justify-center shadow">
+                                  <Play className="w-3.5 h-3.5 fill-revox-red ml-0.5" />
+                                </span>
+                              </div>
+                            </>
+                          ) : (
+                            <img
+                              src={item.url}
+                              alt={`Ảnh đính kèm ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMedia(idx)}
+                            aria-label="Xóa tệp này"
+                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/75 hover:bg-revox-red text-white flex items-center justify-center transition-colors cursor-pointer shadow"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Status Feedback + Actions */}
@@ -370,7 +564,7 @@ export const PartnersSection = () => {
                     </button>
                     <button
                       type="submit"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || isProcessingMedia}
                       className="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-revox-red hover:bg-revox-red-hover shadow-red-glow transition-all active:scale-95 disabled:opacity-60 cursor-pointer shrink-0"
                     >
                       <Send className="w-4 h-4" />
@@ -384,6 +578,44 @@ export const PartnersSection = () => {
         </div>
 
       </div>
+
+      {/* Fullscreen Lightbox for Review Images & Videos */}
+      {lightboxMedia && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setLightboxMedia(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxMedia(null)}
+            aria-label="Đóng xem trước"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-revox-red text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div
+            className="max-w-4xl max-h-[85vh] w-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {lightboxMedia.type === 'video' ? (
+              <video
+                src={lightboxMedia.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl bg-black"
+              />
+            ) : (
+              <img
+                src={lightboxMedia.url}
+                alt="Xem ảnh đánh giá"
+                className="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain"
+              />
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 };

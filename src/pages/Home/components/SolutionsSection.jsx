@@ -206,20 +206,38 @@ export const SolutionsSection = () => {
 
         {/* Bottom banner for technology transfer */}
         <Reveal variant="fade-up" delay={200}>
-          <div className="relative overflow-hidden mt-6 sm:mt-8 p-5 sm:p-8 rounded-3xl bg-[#09090B] text-white flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6 border border-white/10 shadow-dark-glow">
+          <div className="relative overflow-hidden mt-4 sm:mt-8 px-4 py-3.5 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#09090B] text-white flex flex-row items-center justify-between gap-3 sm:gap-6 border border-white/10 shadow-dark-glow">
             <div className="absolute inset-0 bg-tech-grid-dark opacity-50 pointer-events-none" />
             <DarkParticleNetwork density="low" maxDistance={130} opacity={0.9} />
-            <div className="relative z-10 space-y-1 text-center sm:text-left">
-              <h4 className="text-lg sm:text-xl font-bold">
+
+            {/* Mobile-Only Compact Copy */}
+            <div className="sm:hidden relative z-10 min-w-0 flex-1">
+              <h4 className="font-heading text-[14px] font-bold text-white leading-snug">
+                Cần tư vấn kỹ thuật?
+              </h4>
+              <p className="text-[11.5px] text-white/70 mt-0.5 leading-snug">
+                Hotline &amp; Zalo: 079 539 7519
+              </p>
+            </div>
+            <Link
+              to="/lien-he"
+              className="sm:hidden relative z-10 px-4 py-2 rounded-full text-[12px] font-bold text-revox-dark bg-white active:scale-95 transition-transform shrink-0 shadow-sm whitespace-nowrap"
+            >
+              Liên hệ
+            </Link>
+
+            {/* Desktop Copy & CTA (100% preserved) */}
+            <div className="hidden sm:block relative z-10 space-y-1 text-left">
+              <h4 className="text-xl font-bold">
                 Bạn cần tư vấn giải pháp phục hồi hay thi công sơn nội thất?
               </h4>
-              <p className="text-xs sm:text-sm text-revox-neutral">
+              <p className="text-sm text-revox-neutral">
                 Đội ngũ kỹ thuật viên REVOX luôn sẵn sàng tư vấn trực tiếp qua hotline 079 539 7519 và Zalo.
               </p>
             </div>
             <Link
               to="/lien-he"
-              className="relative z-10 px-6 py-3 rounded-full text-xs font-bold text-revox-dark bg-white hover:bg-revox-red hover:text-white transition-colors shrink-0 shadow-md"
+              className="hidden sm:inline-flex relative z-10 px-6 py-3 rounded-full text-xs font-bold text-revox-dark bg-white hover:bg-revox-red hover:text-white transition-colors shrink-0 shadow-md"
             >
               Liên hệ trao đổi
             </Link>

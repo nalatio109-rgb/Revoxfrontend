@@ -43,20 +43,20 @@ export const DetailHarmonySection = () => {
             </div>
           </Reveal>
 
-          <Reveal variant="fade-up" delay={160}>
-            <div className="grid grid-cols-3 gap-2.5">
+          <Reveal variant="fade-up" delay={160} className="!mt-1.5">
+            <div className="bg-white rounded-none border border-revox-neutral-border/80 shadow-sm grid grid-cols-3 divide-x divide-revox-neutral-border/70 overflow-hidden">
               {mobileHarmonyCards.map((card) => {
                 const CardIcon = card.icon;
                 return (
                   <div
                     key={card.title}
-                    className="bg-white rounded-2xl border border-revox-neutral-border/80 shadow-sm p-3 flex flex-col items-start"
+                    className="px-2.5 py-3.5 flex flex-col items-center text-center"
                   >
                     <CardIcon className="w-[18px] h-[18px] text-revox-red stroke-[1.9]" />
-                    <h4 className="font-sans text-[13.5px] font-semibold text-revox-dark leading-snug mt-2.5">
+                    <h4 className="font-sans text-[13px] font-semibold text-revox-dark leading-snug mt-2">
                       {card.title}
                     </h4>
-                    <p className="text-[11.5px] text-revox-neutral-dark mt-0.5 leading-snug">
+                    <p className="text-[11px] text-revox-neutral-dark mt-0.5 leading-snug">
                       {card.desc}
                     </p>
                   </div>

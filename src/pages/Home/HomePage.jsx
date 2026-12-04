@@ -9,7 +9,6 @@ import { DetailHarmonySection } from './components/DetailHarmonySection';
 import { ProductHighlights } from './components/ProductHighlights';
 import { ProjectsShowcase } from './components/ProjectsShowcase';
 import { ProcessTimeline } from './components/ProcessTimeline';
-import { PartnersSection } from './components/PartnersSection';
 import { KnowledgePreview } from './components/KnowledgePreview';
 
 export const HomePage = () => {
@@ -46,10 +45,7 @@ export const HomePage = () => {
         <ProcessTimeline />
       </div>
 
-      {/* Section 10: Khách hàng & Đối tác */}
-      <PartnersSection />
-
-      {/* Section 11: Tin tức và kiến thức (Desktop only on Home — moved to /gioi-thieu on mobile) */}
+      {/* Section 10: Tin tức và kiến thức (Desktop only on Home — moved to /gioi-thieu on mobile) */}
       <div className="hidden sm:block">
         <KnowledgePreview />
       </div>

@@ -12,9 +12,99 @@ export const ProcessTimeline = () => {
     '04': CheckCircle
   };
 
+  const mobileCompactSteps = [
+    {
+      step: '01',
+      name: 'Kiểm tra & Chuẩn bị',
+      duration: '15 - 30 phút',
+      shortDesc: 'Nhận diện vật liệu da/nhựa, chà nhám và vệ sinh sạch sâu.',
+      image: '/images/process/step-1.jpg?v=2'
+    },
+    {
+      step: '02',
+      name: 'Phủ lót tăng bám',
+      duration: '30 - 45 phút',
+      shortDesc: 'Chọn đúng lót LPP, LPOM hoặc Primer tạo chân bám bền chắc.',
+      image: '/images/process/step-2.jpg?v=2'
+    },
+    {
+      step: '03',
+      name: 'Pha & Phun sơn màu',
+      duration: '60 - 90 phút',
+      shortDesc: 'Pha màu chuẩn OEM, phun mỏng đều tay giữ nguyên vân bề mặt.',
+      image: '/images/process/step-3.jpg?v=2'
+    },
+    {
+      step: '04',
+      name: 'Sấy khô & Nghiệm thu',
+      duration: '30 - 45 phút',
+      shortDesc: 'Sấy chuẩn nhiệt, khóa bảo vệ chống xước UV và rọi đèn kiểm tra.',
+      image: '/images/process/step-4.jpg?v=2'
+    }
+  ];
+
   return (
-    <section className="py-20 lg:py-28 bg-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-10 sm:py-20 lg:py-28 bg-white relative overflow-x-clip">
+      {/* Mobile-Only Compact Vertical Timeline Layout (< 640px) */}
+      <div className="sm:hidden px-4">
+        <Reveal variant="fade-up" duration={650}>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-revox-red-light text-revox-red text-[10.5px] font-bold uppercase tracking-wider mb-2">
+            REVOX SOP
+          </span>
+          <h2 className="text-[22px] font-extrabold text-revox-dark tracking-tight leading-snug [text-wrap:normal] mb-1.5">
+            Quy trình 4 bước <span className="text-revox-red">chuẩn REVOX</span>
+          </h2>
+          <p className="text-[13px] text-revox-neutral-dark leading-relaxed mb-5">
+            Chuẩn hóa từ kiểm tra bề mặt đến nghiệm thu nguyên bản.
+          </p>
+        </Reveal>
+
+        <div className="relative pl-8 space-y-3">
+          {/* Vertical Connecting Rail */}
+          <div className="absolute left-[11px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-revox-red via-revox-red/40 to-revox-neutral-border pointer-events-none" />
+
+          {mobileCompactSteps.map((step, idx) => (
+            <Reveal
+              key={step.step}
+              variant={idx % 2 === 0 ? 'fade-right' : 'fade-left'}
+              delay={idx * 70}
+              duration={650}
+              className="relative"
+            >
+              {/* Timeline Number Node */}
+              <div className="absolute -left-8 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-revox-red text-white text-[10.5px] font-black flex items-center justify-center shadow-sm ring-4 ring-white z-10 font-heading">
+                {step.step}
+              </div>
+
+              {/* Compact Horizontal Step Card */}
+              <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F8FA] border border-revox-neutral-border/70">
+                <div className="w-[76px] h-[76px] rounded-xl overflow-hidden bg-revox-dark/10 shrink-0">
+                  <img
+                    src={step.image}
+                    alt={step.name}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-[10.5px] font-bold uppercase tracking-wide text-revox-red block leading-none mb-1">
+                    {step.duration}
+                  </span>
+                  <h3 className="text-[14px] font-bold text-revox-dark leading-snug">
+                    {step.name}
+                  </h3>
+                  <p className="text-[12px] text-revox-neutral-dark leading-snug mt-0.5 line-clamp-2">
+                    {step.shortDesc}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop Layout (>= 640px) — 100% Unchanged */}
+      <div className="hidden sm:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
         <SectionHeading

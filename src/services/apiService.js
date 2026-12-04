@@ -55,6 +55,29 @@ const notifyProductsUpdated = () => {
   }
 };
 
+const notifyReviewsUpdated = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('revox:reviews-updated'));
+  }
+};
+
+const safeCacheReviews = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(list));
+  } catch {
+    try {
+      const lightList = list.map((r) => ({
+        ...r,
+        media: Array.isArray(r.media) ? r.media.filter((m) => m.type !== 'video') : []
+      }));
+      localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(lightList));
+    } catch {
+      // ignore if still full
+    }
+  }
+};
+
 const slugify = (text = '') =>
   String(text)
     .normalize('NFD')
@@ -587,38 +610,44 @@ export const apiService = {
   },
 
   async getReviews() {
-    const localList = this.getReviewsSync();
     try {
-      const res = await fetch(`${API_BASE}/reviews`);
+      const res = await fetch(`${API_BASE}/reviews`, { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         const remoteList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : null);
         if (remoteList !== null) {
-          // Merge remote + any unsynced local items by id
-          const remoteIds = new Set(remoteList.map((r) => r.id));
-          const merged = [...remoteList, ...localList.filter((r) => !remoteIds.has(r.id))];
-          try {
-            localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(merged));
-          } catch {
-            // ignore storage quota errors
-          }
-          return merged;
+          safeCacheReviews(remoteList);
+          return remoteList;
         }
       }
     } catch (err) {
       console.warn('[REVOX API] Fallback getReviews to localStorage:', err.message);
     }
-    return localList;
+    return this.getReviewsSync();
   },
 
   async submitReview(payload) {
+    const cleanMedia = Array.isArray(payload?.media)
+      ? payload.media
+          .slice(0, 6)
+          .map((item) => {
+            if (!item || !item.url) return null;
+            return {
+              type: item.type === 'video' ? 'video' : 'image',
+              url: String(item.url)
+            };
+          })
+          .filter(Boolean)
+      : [];
+
     const cleanReview = {
       id: `REV-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       author: String(payload?.author || '').trim(),
       role: String(payload?.role || '').trim() || 'Khách hàng REVOX',
-      carTagged: String(payload?.carTagged || '').trim() || 'Trải nghiệm REVOX',
+      carTagged: String(payload?.carTagged || '').trim() || 'Khách hàng REVOX',
       rating: Math.min(5, Math.max(1, Math.round(Number(payload?.rating) || 5))),
       quote: String(payload?.quote || '').trim(),
+      media: cleanMedia,
       createdAt: new Date().toISOString()
     };
 
@@ -632,12 +661,9 @@ export const apiService = {
       if (res.ok) {
         const json = await res.json();
         const saved = json.data || cleanReview;
-        const nextList = [saved, ...currentLocal.filter((r) => r.id !== saved.id)];
-        try {
-          localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(nextList));
-        } catch {
-          // ignore
-        }
+        const nextList = [saved, ...currentLocal.filter((r) => r.id !== saved.id && r._id !== saved._id)];
+        safeCacheReviews(nextList);
+        notifyReviewsUpdated();
         return { success: true, source: 'api', data: saved, message: json.message || 'Cảm ơn bạn đã gửi đánh giá!' };
       }
     } catch (err) {
@@ -645,16 +671,33 @@ export const apiService = {
     }
 
     const nextList = [cleanReview, ...currentLocal];
-    try {
-      localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(nextList));
-    } catch {
-      // ignore
-    }
+    safeCacheReviews(nextList);
+    notifyReviewsUpdated();
     return {
       success: true,
       source: 'local',
       data: cleanReview,
       message: 'Cảm ơn bạn đã gửi đánh giá cho REVOX!'
     };
+  },
+
+  async deleteReview(id) {
+    const currentLocal = this.getReviewsSync();
+    let syncedApi = false;
+
+    try {
+      const res = await fetch(`${API_BASE}/reviews/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      if (res.ok) syncedApi = true;
+    } catch (err) {
+      console.warn('[REVOX API] Fallback deleteReview to localStorage:', err.message);
+    }
+
+    const nextList = currentLocal.filter((r) => r.id !== id && r._id !== id);
+    safeCacheReviews(nextList);
+    notifyReviewsUpdated();
+    return { success: true, source: syncedApi ? 'api' : 'local', data: nextList };
   }
 };
