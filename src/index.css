@@ -208,6 +208,71 @@
   animation: revoxPageSlideFromLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* Knowledge Article Body — comfortable long-form reading typography */
+.revox-article {
+  color: #2A3342;
+  font-family: 'Be Vietnam Pro', Inter, system-ui, sans-serif;
+}
+
+.revox-article strong {
+  color: #17202D;
+  font-weight: 600;
+}
+
+.revox-article ul li::marker {
+  color: #C91F2C;
+}
+
+@media (min-width: 640px) {
+  .revox-article {
+    font-size: 17px;
+    line-height: 1.8;
+    letter-spacing: -0.003em;
+  }
+
+  .revox-article p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #2A3342;
+    margin-bottom: 1.25rem;
+  }
+
+  .revox-article p.lead {
+    font-size: 19px;
+    line-height: 1.7;
+    font-weight: 500;
+    color: #17202D;
+    margin-bottom: 1.75rem;
+  }
+
+  .revox-article h3 {
+    font-size: 23px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #17202D;
+    margin-top: 2.75rem;
+    margin-bottom: 0.9rem;
+    scroll-margin-top: 110px;
+  }
+
+  .revox-article ul {
+    padding-left: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .revox-article li {
+    font-size: 17px;
+    line-height: 1.75;
+    color: #2A3342;
+    padding-left: 0.25rem;
+  }
+
+  .revox-article li + li {
+    margin-top: 0.6rem;
+  }
+}
+
 /* Mobile-Only Typography Readability (< 640px) — Desktop (>= 640px) stays 100% unchanged */
 @media (max-width: 639px) {
   main p.text-xs,
