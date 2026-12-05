@@ -216,7 +216,7 @@ export const SolutionsSection = () => {
                 Cần tư vấn kỹ thuật?
               </h4>
               <p className="text-[11.5px] text-white/70 mt-0.5 leading-snug">
-                Hotline &amp; Zalo: 079 539 7519
+                Hotline &amp; Zalo: 0867.626.468 – 0795.397.519
               </p>
             </div>
             <Link

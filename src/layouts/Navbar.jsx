@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { PhoneCall, Menu, Search, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
+import { PhoneCall, Menu, User, ShoppingCart, ShieldCheck, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { RevoxLogo } from '../components/common/RevoxLogo';
 import { AuthModal } from '../components/auth/AuthModal';
 import { apiService, PRODUCT_CATEGORY_OPTIONS } from '../services/apiService';
@@ -226,26 +226,8 @@ export const Navbar = ({ onOpenConsultation, onOpenMobileMenu }) => {
             />
           </div>
 
-          {/* Right Actions: Search, User, Cart (matching reference) + Consultation Button */}
+          {/* Right Actions: User + Consultation Button */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Search Icon (hidden on mobile, preserved on desktop) */}
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById('san-pham');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className={`hidden md:inline-flex items-center justify-center p-2 rounded-full transition-colors cursor-pointer ${
-                isDarkNav
-                  ? 'text-white/80 hover:text-white hover:bg-white/10'
-                  : 'text-revox-dark hover:text-revox-red hover:bg-revox-light'
-              }`}
-              title="Tìm kiếm"
-              aria-label="Tìm kiếm sản phẩm"
-            >
-              <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-            </button>
-
             {/* User Profile / Admin Access Button */}
             <div className="relative">
               {currentUser ? (

@@ -794,9 +794,13 @@ export const RevoxInteriorStudio = () => {
           <div>
             © {new Date().getFullYear()} REVOX. Luxury Automotive Interior Refinishing Lab.
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="tel:0867626468" className="hover:text-white transition-colors">
+              Hotline: 0867.626.468
+            </a>
+            <span>·</span>
             <a href="tel:0795397519" className="hover:text-white transition-colors">
-              Hotline: 079 539 7519
+              0795.397.519
             </a>
             <span>·</span>
             <span>Hệ thống chuyển giao công nghệ toàn quốc</span>

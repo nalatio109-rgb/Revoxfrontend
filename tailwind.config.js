@@ -23,8 +23,8 @@ export default {
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        heading: ['Montserrat', '"Be Vietnam Pro"', 'Inter', 'sans-serif'],
-        display: ['Montserrat', 'sans-serif'],
+        heading: ['"Be Vietnam Pro"', 'Montserrat', 'Inter', 'sans-serif'],
+        display: ['"Be Vietnam Pro"', 'Montserrat', 'sans-serif'],
       },
       boxShadow: {
         'card': '0 4px 20px -2px rgba(23, 32, 45, 0.06), 0 2px 6px -1px rgba(23, 32, 45, 0.04)',

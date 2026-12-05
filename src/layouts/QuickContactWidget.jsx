@@ -59,9 +59,9 @@ export const QuickContactWidget = ({ onOpenConsultation }) => {
 
       {/* Call Hotline Button */}
       <a
-        href={`tel:${companyInfo.hotline.replace(/\./g, '')}`}
+        href={`tel:${companyInfo.hotlineTel}`}
         className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-revox-red text-white hover:bg-revox-red-hover transition-all shadow-red-glow flex items-center justify-center relative group animate-pulse-subtle"
-        title="Gọi hotline tư vấn"
+        title={`Gọi hotline: ${companyInfo.hotlinesText}`}
       >
         <Phone className="w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform" />
         <span className="absolute -top-1 -right-1 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-green-500 rounded-full border-2 border-white" />

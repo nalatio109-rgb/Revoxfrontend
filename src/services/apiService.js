@@ -1,3 +1,5 @@
+import { articlesData as SEED_ARTICLES } from '../data/articlesData';
+
 /**
  * REVOX API Service
  * Tích hợp kết nối trực tiếp Backend REST API (Node.js & Express).
@@ -16,8 +18,23 @@ const STORAGE_KEYS = {
   CONTACTS: "revox_contact_messages",
   NEWSLETTER: "revox_newsletter_subs",
   PRODUCTS: "revox_dynamic_products",
-  REVIEWS: "revox_customer_reviews"
+  REVIEWS: "revox_customer_reviews",
+  ARTICLES: "revox_dynamic_articles"
 };
+
+export const ARTICLE_CATEGORY_OPTIONS = [
+  { id: 'phuc-hoi-da', name: 'Phục hồi da nội thất' },
+  { id: 'son-nhua', name: 'Sơn nhựa nội thất' },
+  { id: 'doi-mau', name: 'Đổi màu khoang lái' },
+  { id: 'garage', name: 'Cẩm nang Garage' },
+  { id: 'dao-tao', name: 'Đào tạo nghề 3 tháng' },
+  { id: 'vat-tu', name: 'Vật tư & Thiết bị' }
+];
+
+const ARTICLE_CATEGORY_NAME_MAP = ARTICLE_CATEGORY_OPTIONS.reduce((acc, item) => {
+  acc[item.id] = item.name;
+  return acc;
+}, {});
 
 export const PRODUCT_CATEGORY_OPTIONS = [
   { id: 'plastic', name: 'Sơn nhựa nội thất' },
@@ -59,6 +76,97 @@ const notifyReviewsUpdated = () => {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('revox:reviews-updated'));
   }
+};
+
+const notifyArticlesUpdated = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('revox:articles-updated'));
+  }
+};
+
+const formatVietnameseDate = (date = new Date()) => {
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day} Tháng ${month}, ${year}`;
+};
+
+const readLocalArticles = () => {
+  if (typeof window === 'undefined') return [...SEED_ARTICLES];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ARTICLES);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (err) {
+    console.warn('[REVOX API] Failed to read stored articles:', err.message);
+  }
+  return [...SEED_ARTICLES];
+};
+
+const writeLocalArticles = (list) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.ARTICLES, JSON.stringify(list));
+    notifyArticlesUpdated();
+  } catch (err) {
+    console.error('[REVOX API] Failed to persist articles to localStorage:', err.message);
+    throw new Error('Dung lượng lưu trữ trình duyệt đã đầy. Hãy chọn ảnh bìa nhẹ hơn hoặc dùng đường dẫn URL ảnh.');
+  }
+};
+
+const normalizeArticlePayload = (payload, existing = null, existingList = []) => {
+  const title = String(payload?.title ?? existing?.title ?? '').trim();
+  const category = ARTICLE_CATEGORY_NAME_MAP[payload?.category]
+    ? payload.category
+    : (existing?.category || 'phuc-hoi-da');
+  const categoryName = String(payload?.categoryName || ARTICLE_CATEGORY_NAME_MAP[category] || 'Phục hồi da nội thất').trim();
+
+  const existingIds = new Set(existingList.map((a) => a.id));
+  let id = existing?.id || String(payload?.id || '').trim() || slugify(payload?.slug || title) || `bai-viet-${Date.now()}`;
+  if (!existing && existingIds.has(id)) {
+    let suffix = 2;
+    while (existingIds.has(`${id}-${suffix}`)) suffix += 1;
+    id = `${id}-${suffix}`;
+  }
+  const slug = String(payload?.slug || existing?.slug || id).trim() || id;
+
+  const rawAuthor = payload?.author || existing?.author || {};
+  const author = {
+    name: String(rawAuthor.name || 'Đội Kỹ Thuật REVOX').trim(),
+    role: String(rawAuthor.role || 'Chuyên Gia Phục Hồi Nội Thất Ô Tô').trim(),
+    avatar: String(rawAuthor.avatar || '/images/about/about-02.jpg').trim()
+  };
+
+  const rawToc = Array.isArray(payload?.toc)
+    ? payload.toc
+    : (Array.isArray(existing?.toc) ? existing.toc : []);
+  const toc = rawToc
+    .map((item) => ({
+      id: String(item?.id || '').trim(),
+      title: String(item?.title || '').trim()
+    }))
+    .filter((item) => item.id && item.title);
+
+  return {
+    ...(existing || {}),
+    id,
+    slug,
+    title,
+    category,
+    categoryName,
+    isFeatured: payload?.isFeatured !== undefined ? Boolean(payload.isFeatured) : Boolean(existing?.isFeatured),
+    publishedAt: String(payload?.publishedAt ?? existing?.publishedAt ?? formatVietnameseDate()).trim() || formatVietnameseDate(),
+    readTime: String(payload?.readTime ?? existing?.readTime ?? '5 phút đọc').trim() || '5 phút đọc',
+    views: String(payload?.views ?? existing?.views ?? 'Mới đăng').trim() || 'Mới đăng',
+    image: String(payload?.image ?? existing?.image ?? '/images/blog/blog-04.jpg').trim() || '/images/blog/blog-04.jpg',
+    summary: String(payload?.summary ?? existing?.summary ?? '').trim(),
+    author,
+    toc,
+    contentHtml: String(payload?.contentHtml ?? existing?.contentHtml ?? '').trim(),
+    updatedAt: new Date().toISOString()
+  };
 };
 
 const safeCacheReviews = (list) => {
@@ -280,6 +388,24 @@ export const apiService = {
       if (adminNotes) existing[idx].adminNotes = adminNotes;
       localStorage.setItem(STORAGE_KEYS.CONSULTATIONS, JSON.stringify(existing));
     }
+    return { success: true };
+  },
+
+  /**
+   * Xóa yêu cầu tư vấn (dành cho Admin)
+   */
+  async deleteConsultation(id) {
+    try {
+      const res = await fetch(`${API_BASE}/consultations/${id}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) return await res.json();
+    } catch (err) {
+      console.warn('[REVOX API] Fallback deleteConsultation to localStorage');
+    }
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONSULTATIONS) || "[]");
+    const filtered = existing.filter((i) => i.id !== id && i._id !== id);
+    localStorage.setItem(STORAGE_KEYS.CONSULTATIONS, JSON.stringify(filtered));
     return { success: true };
   },
 
@@ -698,6 +824,102 @@ export const apiService = {
     const nextList = currentLocal.filter((r) => r.id !== id && r._id !== id);
     safeCacheReviews(nextList);
     notifyReviewsUpdated();
+    return { success: true, source: syncedApi ? 'api' : 'local', data: nextList };
+  },
+
+  /**
+   * 10. Quản lý bài viết Blog / Kiến thức (Admin CRUD + Live Sync)
+   */
+  getArticlesSync() {
+    return readLocalArticles();
+  },
+
+  async getArticles() {
+    try {
+      const res = await fetch(`${API_BASE}/articles`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        const remoteList = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : null);
+        if (remoteList && remoteList.length > 0) {
+          writeLocalArticles(remoteList);
+          return remoteList;
+        }
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback getArticles to localStorage:', err.message);
+    }
+    return readLocalArticles();
+  },
+
+  async createArticle(payload) {
+    const current = readLocalArticles();
+    const newArticle = normalizeArticlePayload(payload, null, current);
+
+    try {
+      const res = await fetch(`${API_BASE}/articles`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(newArticle)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const saved = json.data || newArticle;
+        const nextList = [saved, ...current.filter((a) => a.id !== saved.id && a._id !== saved._id)];
+        writeLocalArticles(nextList);
+        return { success: true, source: 'api', data: saved };
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback createArticle to localStorage:', err.message);
+    }
+
+    const nextList = [newArticle, ...current];
+    writeLocalArticles(nextList);
+    return { success: true, source: 'local', data: newArticle };
+  },
+
+  async updateArticle(id, payload) {
+    const current = readLocalArticles();
+    const existing = current.find((a) => a.id === id || a._id === id || a.slug === id);
+    const updatedArticle = normalizeArticlePayload(payload, existing || { id }, current);
+
+    try {
+      const res = await fetch(`${API_BASE}/articles/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(updatedArticle)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const saved = json.data || updatedArticle;
+        const nextList = current.map((a) => (a.id === id || a._id === id || a.slug === id) ? saved : a);
+        writeLocalArticles(nextList);
+        return { success: true, source: 'api', data: saved };
+      }
+    } catch (err) {
+      console.warn('[REVOX API] Fallback updateArticle to localStorage:', err.message);
+    }
+
+    const nextList = current.map((a) => (a.id === id || a._id === id || a.slug === id) ? updatedArticle : a);
+    writeLocalArticles(nextList);
+    return { success: true, source: 'local', data: updatedArticle };
+  },
+
+  async deleteArticle(id) {
+    const current = readLocalArticles();
+    let syncedApi = false;
+
+    try {
+      const res = await fetch(`${API_BASE}/articles/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      if (res.ok) syncedApi = true;
+    } catch (err) {
+      console.warn('[REVOX API] Fallback deleteArticle to localStorage:', err.message);
+    }
+
+    const nextList = current.filter((a) => a.id !== id && a._id !== id && a.slug !== id);
+    writeLocalArticles(nextList);
     return { success: true, source: syncedApi ? 'api' : 'local', data: nextList };
   }
 };

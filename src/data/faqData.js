@@ -9,7 +9,7 @@ export const faqData = [
   },
   {
     question: "REVOX có hỗ trợ kỹ thuật không?",
-    answer: "Có. REVOX hỗ trợ kỹ thuật liên tục và miễn phí qua điện thoại (079 539 7519), video call và nhóm Zalo chuyên môn, sẵn sàng hỗ trợ bạn xử lý mọi ca bệnh khó và công thức pha màu chuẩn xác."
+    answer: "Có. REVOX hỗ trợ kỹ thuật liên tục và miễn phí qua điện thoại (0867.626.468 – 0795.397.519), video call và nhóm Zalo chuyên môn, sẵn sàng hỗ trợ bạn xử lý mọi ca bệnh khó và công thức pha màu chuẩn xác."
   },
   {
     question: "Sản phẩm REVOX thi công được trên những bề mặt nào?",

@@ -1,72 +1,78 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useOutletContext } from 'react-router-dom';
-import { articlesData } from '../../data/articlesData';
+import { useArticles } from '../../hooks/useArticles';
 import { Breadcrumb } from '../../components/common/Breadcrumb';
-import { Badge } from '../../components/common/Badge';
-import { 
-  Calendar, 
-  Clock, 
-  Eye, 
-  UserCheck, 
-  ArrowRight, 
-  Share2, 
-  BookOpen, 
-  PhoneCall, 
-  Sparkles,
+import {
+  Calendar,
+  ArrowRight,
   List
 } from 'lucide-react';
 
 export const ArticleDetailPage = () => {
   const { id } = useParams();
   const { onOpenConsultation } = useOutletContext();
+  const { articles } = useArticles();
 
-  const article = articlesData.find((a) => a.id === id) || articlesData[0];
-  const relatedArticles = articlesData.filter((a) => a.id !== article.id).slice(0, 3);
+  const article = articles.find((a) => a.id === id || a.slug === id) || articles[0];
+  const relatedArticles = articles.filter((a) => a.id !== article?.id).slice(0, 3);
+  const hasToc = Boolean(article?.toc && article.toc.length > 0);
+  const [activeTocId, setActiveTocId] = useState(() => article?.toc?.[0]?.id || '');
+
+  useEffect(() => {
+    if (!hasToc) return undefined;
+    setActiveTocId(article.toc[0]?.id || '');
+
+    const handleScroll = () => {
+      const scrollY = window.scrollY + 145;
+      let currentId = article.toc[0]?.id || '';
+      for (const item of article.toc) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (top <= scrollY) {
+            currentId = item.id;
+          }
+        }
+      }
+      setActiveTocId(currentId);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [article?.id, hasToc]);
+
+  if (!article) return null;
 
   return (
     <div className="animate-fade-in pb-20">
       
       {/* Breadcrumb Header */}
       <section className="bg-gradient-to-b from-revox-light/70 to-white py-8 sm:py-10 border-b border-revox-neutral-border/60">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Breadcrumb
-            items={[
-              { label: 'Kiến thức kỹ thuật', href: '/kien-thuc' },
-              { label: article.categoryName || 'Bài viết', href: `/kien-thuc?cat=${article.category}` },
-              { label: article.title }
-            ]}
-          />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div>
+            <div>
+              <Breadcrumb
+                items={[
+                  { label: 'Kiến thức kỹ thuật', href: '/kien-thuc' },
+                  { label: article.title }
+                ]}
+              />
 
-          <div className="space-y-4">
-            <span className="text-xs sm:text-[12.5px] font-bold text-revox-red uppercase tracking-wider bg-revox-red-light px-3 py-1 rounded-full border border-revox-red/20 inline-block">
-              {article.categoryName}
-            </span>
+              <div className="space-y-3.5">
+                <h1 className="text-2xl sm:text-[30px] lg:text-[34px] font-black sm:font-extrabold text-revox-dark leading-tight sm:leading-[1.25] sm:tracking-[-0.02em] [text-wrap:normal]">
+                  {article.title}
+                </h1>
 
-            <h1 className="text-2xl sm:text-[32px] lg:text-[38px] font-black sm:font-extrabold text-revox-dark leading-tight sm:leading-[1.25] sm:tracking-[-0.02em]">
-              {article.title}
-            </h1>
-
-            {/* Metadata Bar */}
-            <div className="flex flex-wrap items-center gap-4 text-xs sm:text-[13.5px] text-revox-neutral-dark pt-3 border-t border-revox-neutral-border/60">
-              <div className="flex items-center gap-2">
-                <img
-                  src={article.author.avatar}
-                  alt={article.author.name}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-revox-neutral-border"
-                />
-                <span className="font-bold text-revox-dark">{article.author.name}</span>
-                <span className="text-revox-neutral">({article.author.role})</span>
+                {/* Metadata Bar — Ngày đăng */}
+                {article.publishedAt && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13.5px] text-revox-neutral-dark pt-3 border-t border-revox-neutral-border/60">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-revox-red" />
+                      <span>Ngày đăng: {article.publishedAt}</span>
+                    </span>
+                  </div>
+                )}
               </div>
-              <span>·</span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-revox-red" />
-                {article.publishedAt}
-              </span>
-              <span>·</span>
-              <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-revox-neutral" />
-                {article.readTime}
-              </span>
             </div>
           </div>
         </div>
@@ -74,76 +80,97 @@ export const ArticleDetailPage = () => {
 
       {/* Main Content Area */}
       <section className="py-10 sm:py-12 bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Featured Image */}
-          <div className="rounded-3xl overflow-hidden shadow-card border border-revox-neutral-border mb-10 aspect-[16/9]">
-            <img
-              src={article.image}
-              alt={article.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+        <div className={hasToc ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' : 'max-w-3xl mx-auto px-4 sm:px-6 lg:px-8'}>
+          <div className={hasToc ? 'lg:grid lg:grid-cols-12 lg:gap-10 items-start' : ''}>
 
-          {/* Table of Contents (Mục lục bài viết) */}
-          {article.toc && article.toc.length > 0 && (
-            <div className="bg-revox-light p-6 sm:p-7 rounded-3xl border border-revox-neutral-border mb-10">
-              <div className="flex items-center gap-2 font-bold text-sm sm:text-base text-revox-dark mb-3">
-                <List className="w-4 h-4 text-revox-red" />
-                <span>Mục Lục Nội Dung Bài Viết:</span>
+            {/* Desktop Left Sticky Table of Contents (Mục lục bên trái) */}
+            {hasToc && (
+              <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-28">
+                <div className="bg-revox-light/85 p-5 rounded-2xl border border-revox-neutral-border/80 shadow-xs">
+                  <div className="flex items-center gap-2 font-bold text-sm text-revox-dark mb-3 pb-2.5 border-b border-revox-neutral-border/70">
+                    <List className="w-4 h-4 text-revox-red shrink-0" />
+                    <span>Mục Lục Bài Viết</span>
+                  </div>
+                  <ul className="space-y-1">
+                    {article.toc.map((item) => {
+                      const isActive = activeTocId === item.id;
+                      return (
+                        <li key={item.id}>
+                          <a
+                            href={`#${item.id}`}
+                            onClick={() => setActiveTocId(item.id)}
+                            className={`block py-1.5 pl-3 text-[13.5px] leading-snug border-l-2 transition-colors ${
+                              isActive
+                                ? 'border-revox-red text-revox-red font-bold bg-white/70 rounded-r-lg'
+                                : 'border-transparent text-revox-neutral-dark hover:text-revox-dark hover:border-revox-neutral-border'
+                            }`}
+                          >
+                            {item.title}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </aside>
+            )}
+
+            {/* Main Article Column */}
+            <div className={hasToc ? 'lg:col-span-9' : ''}>
+              {/* Featured Image */}
+              <div className="rounded-3xl overflow-hidden shadow-card border border-revox-neutral-border mb-10 aspect-[16/9]">
+                <img
+                  src={article.image}
+                  alt={article.title}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-[15px] sm:leading-relaxed">
-                {article.toc.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      className="text-revox-neutral-dark hover:text-revox-red hover:underline transition-colors block py-0.5"
-                    >
-                      {item.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+
+              {/* Mobile / Tablet Inline Table of Contents (< 1024px) */}
+              {hasToc && (
+                <div className="lg:hidden bg-revox-light p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-revox-neutral-border mb-8">
+                  <div className="flex items-center gap-2 font-bold text-sm text-revox-dark mb-3">
+                    <List className="w-4 h-4 text-revox-red" />
+                    <span>Mục Lục Nội Dung Bài Viết:</span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs sm:text-sm">
+                    {article.toc.map((item) => (
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          className="text-revox-neutral-dark hover:text-revox-red hover:underline transition-colors block py-0.5"
+                        >
+                          {item.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Rich Content Article HTML */}
+              <div
+                className="revox-article max-w-none text-revox-dark/90 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+              />
+
+              {/* Fast Consultation Trigger */}
+              <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-revox-dark text-white text-center space-y-4">
+                <h3 className="text-xl sm:text-2xl font-bold">Bạn Gặp Thắc Mắc Kỹ Thuật Khi Đọc Bài Viết Này?</h3>
+                <p className="text-xs sm:text-[15px] sm:leading-relaxed text-revox-neutral max-w-md sm:max-w-lg mx-auto">
+                  Đội ngũ kỹ sư REVOX sẵn sàng giải đáp và hướng dẫn chi tiết quy trình xử lý thực tế cho trường hợp cụ thể của xưởng bạn.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenConsultation({ name: `Tư vấn về bài viết: ${article.title}` })}
+                  className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-revox-red hover:bg-revox-red-hover transition-colors shadow-red-glow"
+                >
+                  Đặt câu hỏi cho kỹ sư REVOX
+                </button>
+              </div>
             </div>
-          )}
 
-          {/* Rich Content Article HTML */}
-          <div
-            className="revox-article max-w-none text-revox-dark/90 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: article.contentHtml }}
-          />
-
-          {/* Author Box */}
-          <div className="mt-14 p-6 rounded-3xl bg-revox-light border border-revox-neutral-border flex items-center gap-4">
-            <img
-              src={article.author.avatar}
-              alt={article.author.name}
-              className="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0"
-            />
-            <div className="space-y-1">
-              <span className="text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-revox-red">Chuyên gia tác giả:</span>
-              <h4 className="text-base sm:text-lg font-bold text-revox-dark">{article.author.name}</h4>
-              <p className="text-xs sm:text-[14.5px] text-revox-neutral-dark leading-relaxed">
-                {article.author.role}. Hơn 10 năm kinh nghiệm nghiên cứu vật liệu phục hồi da và chuyển giao quy trình cho hơn 300 xưởng dịch vụ trên cả nước.
-              </p>
-            </div>
           </div>
-
-          {/* Fast Consultation Trigger */}
-          <div className="mt-10 p-6 sm:p-8 rounded-3xl bg-revox-dark text-white text-center space-y-4">
-            <h3 className="text-xl sm:text-2xl font-bold">Bạn Gặp Thắc Mắc Kỹ Thuật Khi Đọc Bài Viết Này?</h3>
-            <p className="text-xs sm:text-[15px] sm:leading-relaxed text-revox-neutral max-w-md sm:max-w-lg mx-auto">
-              Đội ngũ kỹ sư REVOX sẵn sàng giải đáp và hướng dẫn chi tiết quy trình xử lý thực tế cho trường hợp cụ thể của xưởng bạn.
-            </p>
-            <button
-              type="button"
-              onClick={() => onOpenConsultation({ name: `Tư vấn về bài viết: ${article.title}` })}
-              className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-bold text-white bg-revox-red hover:bg-revox-red-hover transition-colors shadow-red-glow"
-            >
-              Đặt câu hỏi cho kỹ sư REVOX
-            </button>
-          </div>
-
         </div>
       </section>
 

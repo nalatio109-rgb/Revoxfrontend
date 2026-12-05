@@ -81,9 +81,13 @@ export const ConsultationModal3D = ({
             <p className="text-sm text-white/70 max-w-md mx-auto leading-relaxed">
               Cảm ơn anh/chị <strong>{formData.fullName || 'Quý khách'}</strong>. Bản thiết kế nội thất màu <strong>{currentCol.name}</strong> ({currentMat.name}) đã được chuyển tiếp đến đội ngũ kỹ thuật REVOX.
             </p>
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 inline-block text-left text-xs space-y-1">
-              <div>📞 Hotline phục vụ trực tiếp: <strong className="text-revox-red">{companyInfo.hotline}</strong></div>
-              <div>📍 Xưởng dịch vụ: <strong>{companyInfo.address}</strong></div>
+            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 inline-block text-left text-xs space-y-2">
+              {companyInfo.branches.map((branch) => (
+                <div key={branch.id} className="space-y-0.5">
+                  <div>📞 {branch.label}: <strong className="text-revox-red">{branch.hotline}</strong></div>
+                  <div>📍 <strong>{branch.address}</strong></div>
+                </div>
+              ))}
             </div>
             <div>
               <button

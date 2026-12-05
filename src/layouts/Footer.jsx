@@ -53,19 +53,23 @@ export const Footer = ({ onOpenConsultation }) => {
         </div>
 
         {/* Compact Contact Info Card */}
-        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 space-y-2 text-[12px] text-white/80">
-          <a href={`tel:${companyInfo.hotlineTel}`} className="flex items-center gap-2.5 font-semibold text-white">
-            <Phone className="w-3.5 h-3.5 text-revox-red shrink-0" />
-            <span>{companyInfo.hotline}</span>
-          </a>
-          <a href={`mailto:${companyInfo.email}`} className="flex items-center gap-2.5 text-white/75">
+        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 space-y-3 text-[12px] text-white/80">
+          {companyInfo.branches.map((branch, idx) => (
+            <div key={branch.id} className={idx > 0 ? 'pt-2.5 border-t border-white/10 space-y-1' : 'space-y-1'}>
+              <a href={`tel:${branch.hotlineTel}`} className="flex items-center gap-2 font-bold text-white hover:text-revox-red transition-colors">
+                <Phone className="w-3.5 h-3.5 text-revox-red shrink-0" />
+                <span>{branch.hotline}</span>
+              </a>
+              <div className="flex items-start gap-2 text-white/70 text-[11.5px]">
+                <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0 mt-0.5" />
+                <span className="leading-snug">{branch.address}</span>
+              </div>
+            </div>
+          ))}
+          <a href={`mailto:${companyInfo.email}`} className="flex items-center gap-2 pt-2 border-t border-white/10 text-white/75">
             <Mail className="w-3.5 h-3.5 text-revox-red shrink-0" />
             <span className="truncate">{companyInfo.email}</span>
           </a>
-          <div className="flex items-start gap-2.5 text-white/70">
-            <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0 mt-0.5" />
-            <span className="leading-snug">{companyInfo.address}</span>
-          </div>
         </div>
 
         {/* Compact 2-Column Navigation Links */}
@@ -279,18 +283,22 @@ export const Footer = ({ onOpenConsultation }) => {
               {companyInfo.slogan}
             </p>
 
-            <div className="pt-1 text-xs text-revox-neutral space-y-1">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0" />
-                <span>{companyInfo.address}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-revox-red shrink-0" />
-                <a href={`tel:${companyInfo.hotlineTel}`} className="hover:text-white font-semibold">
-                  {companyInfo.hotline}
-                </a>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="pt-1 text-xs text-revox-neutral space-y-2.5">
+              {companyInfo.branches.map((branch) => (
+                <div key={branch.id} className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <Phone className="w-3.5 h-3.5 text-revox-red shrink-0" />
+                    <a href={`tel:${branch.hotlineTel}`} className="text-white hover:text-revox-red font-bold transition-colors">
+                      {branch.hotline}
+                    </a>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0 mt-0.5" />
+                    <span className="leading-snug">{branch.address}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center gap-2 pt-0.5">
                 <Mail className="w-3.5 h-3.5 text-revox-red shrink-0" />
                 <a href={`mailto:${companyInfo.email}`} className="hover:text-white">
                   {companyInfo.email}
@@ -452,9 +460,13 @@ export const Footer = ({ onOpenConsultation }) => {
             </a>
             .
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a href={`tel:${companyInfo.hotlineTel}`} className="hover:text-white font-semibold">
               {companyInfo.hotline}
+            </a>
+            <span>·</span>
+            <a href={`tel:${companyInfo.hotlineSecondaryTel}`} className="hover:text-white font-semibold">
+              {companyInfo.hotlineSecondary}
             </a>
             <span>·</span>
             <a href={`mailto:${companyInfo.email}`} className="hover:text-white">

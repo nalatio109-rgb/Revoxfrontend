@@ -23,8 +23,8 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Montserrat', 'Be Vietnam Pro', Inter, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Be Vietnam Pro', 'Montserrat', Inter, sans-serif;
+    letter-spacing: -0.015em;
     font-weight: 700;
   }
 
@@ -36,11 +36,16 @@
 
 @layer utilities {
   .font-heading {
-    font-family: 'Montserrat', 'Be Vietnam Pro', Inter, sans-serif;
+    font-family: 'Be Vietnam Pro', 'Montserrat', Inter, sans-serif;
   }
 
   .font-display {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Montserrat', sans-serif;
+  }
+
+  .font-heading-now {
+    font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.025em;
   }
   /* Tech automotive background grids & lines */
   .bg-tech-grid {
@@ -214,13 +219,110 @@
   font-family: 'Be Vietnam Pro', Inter, system-ui, sans-serif;
 }
 
-.revox-article strong {
+.revox-article strong,
+.revox-article b {
   color: #17202D;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.revox-article ul li::marker {
+.revox-article em,
+.revox-article i {
+  font-style: italic;
+}
+
+.revox-article u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.revox-article a {
   color: #C91F2C;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.revox-article a:hover {
+  color: #AB1924;
+}
+
+.revox-article ul {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.revox-article ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.revox-article ul li::marker,
+.revox-article ol li::marker {
+  color: #C91F2C;
+  font-weight: 700;
+}
+
+.revox-article blockquote {
+  border-left: 4px solid #C91F2C;
+  background-color: #F8FAFC;
+  padding: 0.9rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 0.85rem 0.85rem 0;
+  font-style: italic;
+  color: #334155;
+}
+
+.revox-article figure,
+.revox-article .revox-article-figure {
+  margin: 1.5rem 0;
+}
+
+.revox-article img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  display: block;
+  margin: 0.75rem auto;
+  border: 1px solid #E4E7EB;
+  box-shadow: 0 6px 24px -6px rgba(23, 32, 45, 0.12);
+}
+
+.revox-article figcaption {
+  text-align: center;
+  font-size: 13px;
+  color: #646D7D;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.revox-article h2 {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #17202D;
+  margin-top: 2rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: 110px;
+}
+
+.revox-article h3 {
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #17202D;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 110px;
+}
+
+.revox-editor-surface:empty::before {
+  content: attr(data-placeholder);
+  color: #94A3B8;
+  pointer-events: none;
+  display: block;
 }
 
 @media (min-width: 640px) {
@@ -245,18 +347,30 @@
     margin-bottom: 1.75rem;
   }
 
+  .revox-article h2 {
+    font-size: 26px;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -0.018em;
+    color: #17202D;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 110px;
+  }
+
   .revox-article h3 {
     font-size: 23px;
     line-height: 1.4;
     font-weight: 700;
     letter-spacing: -0.015em;
     color: #17202D;
-    margin-top: 2.75rem;
+    margin-top: 2.5rem;
     margin-bottom: 0.9rem;
     scroll-margin-top: 110px;
   }
 
-  .revox-article ul {
+  .revox-article ul,
+  .revox-article ol {
     padding-left: 1.4rem;
     margin-bottom: 1.5rem;
   }

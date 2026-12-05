@@ -1,14 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock } from 'lucide-react';
-import { articlesData } from '../../../data/articlesData';
+import { useArticles } from '../../../hooks/useArticles';
 import { Badge } from '../../../components/common/Badge';
 import { Reveal, StaggerContainer } from '../../../components/common/Reveal';
 
 export const KnowledgePreview = () => {
-  const featuredArticle = articlesData[0];
-  const sideArticles = articlesData.slice(1, 4);
-  const mobileArticles = articlesData.slice(0, 4);
+  const { articles } = useArticles();
+  const featuredArticle = articles.find((a) => a.isFeatured) || articles[0];
+  const sideArticles = articles.filter((a) => a.id !== featuredArticle?.id).slice(0, 3);
+  const mobileArticles = articles.slice(0, 4);
+
+  if (!featuredArticle) return null;
 
   return (
     <section className="py-10 sm:py-20 lg:py-28 bg-white relative overflow-hidden">

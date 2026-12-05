@@ -180,11 +180,11 @@ export const AboutPage = () => {
     },
     {
       question: 'REVOX hoạt động ở khu vực nào?',
-      answer: 'Đà Nẵng và phục vụ khách hàng trên toàn quốc.'
+      answer: 'Hà Nội, Đà Nẵng và phục vụ khách hàng trên toàn quốc.'
     },
     {
       question: 'Làm sao liên hệ REVOX?',
-      answer: 'Hotline 079 539 7519 hoặc đến 476 Nguyễn Tri Phương, Hòa Cường, Đà Nẵng.'
+      answer: 'Cơ sở Hà Nội: 0867.626.468 (Lô 12LK8, KTT Cục CSHS Vạn Phúc, P. Hà Đông, Hà Nội) • Cơ sở Đà Nẵng: 0795.397.519 (449 Nguyễn Tất Thành, P. Thanh Khê, TP. Đà Nẵng).'
     }
   ];
 

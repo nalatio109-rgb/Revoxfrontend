@@ -5,12 +5,34 @@ export const companyInfo = {
   slogan: "Sơn và giải pháp hoàn thiện nội thất ô tô cho garage, kỹ thuật viên và chủ xe.",
   brandTriad: "Protection • Restoration • Performance",
   heroSubtitle: "Sơn nhựa, sơn da và vật tư phục hồi nội thất ô tô cho garage, detailing studio và kỹ thuật viên. Chọn hệ sơn phù hợp với từng bề mặt.",
-  hotline: "079 539 7519",
-  hotlineFormatted: "079 539 7519",
-  hotlineTel: "0795397519",
+  hotline: "0867.626.468",
+  hotlineFormatted: "0867.626.468",
+  hotlineTel: "0867626468",
+  hotlineSecondary: "0795.397.519",
+  hotlineSecondaryTel: "0795397519",
+  hotlinesText: "0867.626.468 – 0795.397.519",
   email: "dkarepaint@gmail.com",
-  address: "476 Nguyễn Tri Phương, Hòa Cường, Đà Nẵng",
-  city: "Đà Nẵng",
+  address: "Lô 12LK8, KTT Cục CSHS Vạn Phúc, P. Hà Đông, Hà Nội",
+  addressSecondary: "449 Nguyễn Tất Thành, P. Thanh Khê, TP. Đà Nẵng",
+  city: "Hà Nội & Đà Nẵng",
+  branches: [
+    {
+      id: "hanoi",
+      label: "Cơ sở Hà Nội",
+      city: "Hà Nội",
+      hotline: "0867.626.468",
+      hotlineTel: "0867626468",
+      address: "Lô 12LK8, KTT Cục CSHS Vạn Phúc, P. Hà Đông, Hà Nội"
+    },
+    {
+      id: "danang",
+      label: "Cơ sở Đà Nẵng",
+      city: "Đà Nẵng",
+      hotline: "0795.397.519",
+      hotlineTel: "0795397519",
+      address: "449 Nguyễn Tất Thành, P. Thanh Khê, TP. Đà Nẵng"
+    }
+  ],
   workingHours: "Thứ 2 - Thứ 7: 08:00 - 18:00 (Hỗ trợ kỹ thuật qua Hotline & Zalo)",
   socials: {
     facebook: "https://www.facebook.com/profile.php?id=61592756672301",
@@ -18,7 +40,7 @@ export const companyInfo = {
     zalo: "https://zalo.me/0795397519",
     email: "mailto:dkarepaint@gmail.com"
   },
-  copyright: "© 2026 REVOX Việt Nam · Đà Nẵng",
+  copyright: "© 2026 REVOX Việt Nam · Hà Nội & Đà Nẵng",
   stats: [
     { value: "36+", label: "Mã sản phẩm chuyên dụng", desc: "Đầy đủ từ tẩy rửa, bả vá, tăng bám, sơn màu đến phủ mờ bảo vệ" },
     { value: "5+", label: "Giải pháp toàn diện", desc: "Dịch vụ sơn nội thất cho Garage, phân phối vật tư, đào tạo 3 tháng & đổi màu" },

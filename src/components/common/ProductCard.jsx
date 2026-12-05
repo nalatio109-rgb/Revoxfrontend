@@ -76,13 +76,12 @@ export const ProductCard = ({ product, onOpenQuote }) => {
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
           
-          <button
-            type="button"
-            onClick={() => onOpenQuote && onOpenQuote(product)}
+          <Link
+            to={`/lien-he?product=${encodeURIComponent(product.name || '')}`}
             className="hidden sm:flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-xl text-white bg-revox-red hover:bg-revox-red-hover transition-colors shadow-sm whitespace-nowrap"
           >
             Báo giá
-          </button>
+          </Link>
         </div>
       </div>
     </div>

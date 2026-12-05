@@ -6,6 +6,9 @@ import { Badge } from '../../components/common/Badge';
 import { ProductCard } from '../../components/common/ProductCard';
 import { useProducts } from '../../hooks/useProducts';
 import { Reveal, StaggerContainer } from '../../components/common/Reveal';
+import { PlasticProcessGuides } from './components/PlasticProcessGuides';
+import { LeatherProcessGuides } from './components/LeatherProcessGuides';
+import { FeltProcessGuide } from './components/FeltProcessGuide';
 
 export const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -211,6 +214,21 @@ export const ProductsPage = () => {
             </div>
           )}
 
+          {/* 4.5. Quy trình sơn nhựa VPL & TPL (Chỉ hiển thị khi đang chọn Sơn nhựa nội thất) */}
+          {currentCategory === 'plastic' && (
+            <PlasticProcessGuides products={products} />
+          )}
+
+          {/* 4.6. Quy trình phục hồi màu da & sửa khuyết vân (Chỉ hiển thị khi đang chọn Phục hồi da nội thất) */}
+          {currentCategory === 'leather' && (
+            <LeatherProcessGuides products={products} />
+          )}
+
+          {/* 4.7. Quy trình phục hồi nỉ (Chỉ hiển thị khi đang chọn Phục hồi nỉ) */}
+          {currentCategory === 'felt' && (
+            <FeltProcessGuide products={products} />
+          )}
+
           {/* 5. Banner giới thiệu giải pháp sản phẩm */}
           <Reveal variant="fade-up" delay={200}>
             <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-revox-dark via-revox-dark-surface to-revox-dark text-white p-5 sm:p-12 border border-white/10 shadow-dark-glow mb-8 sm:mb-12 flex flex-col lg:flex-row items-center justify-between gap-5 sm:gap-8">
@@ -228,10 +246,10 @@ export const ProductsPage = () => {
 
               <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 shrink-0 w-full lg:w-auto">
                 <a
-                  href="tel:0795397519"
+                  href="tel:0867626468"
                   className="w-full sm:w-auto text-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-[12px] sm:text-xs font-bold text-revox-dark bg-white hover:bg-revox-light transition-colors shadow-md font-mono"
                 >
-                  Hotline: 079 539 7519
+                  Hotline: 0867.626.468
                 </a>
                 <button
                   type="button"

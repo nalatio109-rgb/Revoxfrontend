@@ -65,7 +65,7 @@ export const CtaSection = ({ onOpenConsultation }) => {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-green-400" />
-                    <span>Giao hàng nhanh từ Đà Nẵng</span>
+                    <span>Giao hàng nhanh từ Hà Nội &amp; Đà Nẵng</span>
                   </div>
                 </div>
               </div>
@@ -75,20 +75,24 @@ export const CtaSection = ({ onOpenConsultation }) => {
                 <span className="text-xs uppercase tracking-wider text-revox-neutral block">
                   Hotline tư vấn trực tiếp
                 </span>
-                <a
-                  href={`tel:${companyInfo.hotlineTel}`}
-                  className="text-2xl sm:text-3xl font-black text-revox-red hover:text-white transition-colors block tracking-tight font-mono"
-                >
-                  {companyInfo.hotline}
-                </a>
-                <div className="text-xs text-revox-neutral leading-relaxed space-y-1 pt-1">
-                  <p className="flex items-center justify-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-revox-red" />
+                <div className="space-y-3 text-left">
+                  {companyInfo.branches.map((branch, idx) => (
+                    <div key={branch.id} className={idx > 0 ? 'pt-2.5 border-t border-white/10 space-y-1' : 'space-y-1'}>
+                      <a
+                        href={`tel:${branch.hotlineTel}`}
+                        className="text-lg sm:text-xl font-black text-revox-red hover:text-white transition-colors block tracking-tight font-mono leading-tight"
+                      >
+                        {branch.hotline}
+                      </a>
+                      <p className="flex items-start gap-1.5 text-[11px] text-revox-neutral leading-snug">
+                        <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0 mt-0.5" />
+                        <span>{branch.address}</span>
+                      </p>
+                    </div>
+                  ))}
+                  <p className="flex items-center gap-1.5 text-xs text-revox-neutral pt-2 border-t border-white/10">
+                    <Mail className="w-3.5 h-3.5 text-revox-red shrink-0" />
                     <span>{companyInfo.email}</span>
-                  </p>
-                  <p className="flex items-center justify-center gap-1.5 text-[11px]">
-                    <MapPin className="w-3.5 h-3.5 text-revox-red shrink-0" />
-                    <span>{companyInfo.address}</span>
                   </p>
                 </div>
                 <div className="pt-2">

@@ -34,7 +34,6 @@ export const ProductDetailPage = () => {
   })();
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState('description');
   const [selectedColor, setSelectedColor] = useState(null);
 
   useEffect(() => {
@@ -125,8 +124,8 @@ export const ProductDetailPage = () => {
                   {product.categoryName}
                 </span>
 
-                <h1 className="text-[20px] sm:text-3xl font-extrabold text-revox-dark leading-snug">
-                  {product.name}
+                <h1 className="font-heading-now text-[20px] sm:text-3xl font-extrabold text-revox-dark leading-snug">
+                  {(product.name || '').normalize('NFC')}
                 </h1>
 
                 {product.code && (
@@ -221,9 +220,9 @@ export const ProductDetailPage = () => {
                   </div>
                 )}
 
-                {/* Color Swatch Selector for leather & plastic paints */}
+                {/* Color Swatch Selector — Mobile / Tablet only (unchanged) */}
                 {(product.category === 'leather' || product.category === 'plastic') && (
-                  <div className="pt-3 sm:pt-4">
+                  <div className="pt-3 sm:pt-4 lg:hidden">
                     <ColorSwatchSelector
                       onSelectColor={(color) => setSelectedColor(color)}
                     />
@@ -242,8 +241,8 @@ export const ProductDetailPage = () => {
                     {product.categoryName}
                   </span>
 
-                  <h1 className="text-[20px] sm:text-3xl font-extrabold text-revox-dark leading-snug">
-                    {product.name}
+                  <h1 className="font-heading-now text-[20px] sm:text-3xl font-extrabold text-revox-dark leading-snug">
+                    {(product.name || '').normalize('NFC')}
                   </h1>
 
                   {product.code && (
@@ -303,105 +302,93 @@ export const ProductDetailPage = () => {
 
             </div>
 
+            {/* Color Swatch Selector — Desktop full-width single horizontal row (11 colors) */}
+            {(product.category === 'leather' || product.category === 'plastic') && (
+              <div className="hidden lg:block lg:col-span-12">
+                <Reveal variant="fade-up" duration={600}>
+                  <ColorSwatchSelector
+                    onSelectColor={(color) => setSelectedColor(color)}
+                  />
+                </Reveal>
+              </div>
+            )}
+
           </div>
         </div>
       </section>
 
-      {/* Technical Tabs Section */}
-      <section className="py-6 sm:py-12 bg-revox-light/30 border-t border-b border-revox-neutral-border/60">
+      {/* Product Technical Information — Clean Single-Page Editorial Grid */}
+      <section className="py-8 sm:py-14 bg-white border-t border-revox-neutral-border/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Tabs Nav Header */}
-          <Reveal variant="fade-up">
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 border-b border-revox-neutral-border no-scrollbar mb-4 sm:mb-8">
-              {[
-                { id: 'description', label: 'Mô tả chi tiết' },
-                { id: 'specs', label: 'Thông số kỹ thuật' },
-                { id: 'guide', label: 'Hướng dẫn quy trình thi công' }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-3.5 sm:px-5 py-2 sm:py-2.5 text-[12px] sm:text-sm font-bold rounded-full transition-all whitespace-nowrap ${
-                    activeTab === tab.id
-                      ? 'bg-revox-dark text-white shadow-sm'
-                      : 'text-revox-neutral-dark hover:text-revox-dark'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </Reveal>
+          <Reveal variant="fade-up" duration={600}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-20 gap-y-8 sm:gap-y-12">
 
-          {/* Tab Content 1: Description */}
-          {activeTab === 'description' && (
-            <Reveal variant="fade-up" duration={500}>
-              <div className="bg-transparent sm:bg-white p-0 sm:p-8 rounded-none sm:rounded-3xl border-0 sm:border sm:border-revox-neutral-border shadow-none sm:shadow-card space-y-2.5 sm:space-y-4 max-w-4xl text-[13.5px] sm:text-sm leading-relaxed text-revox-dark/90">
-                <h3 className="text-[16px] sm:text-lg font-bold text-revox-dark">Mô Tả Chi Tiết</h3>
+              {/* 1. Mô tả chi tiết */}
+              <div>
+                <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-2.5 sm:mb-3">
+                  Mô tả chi tiết
+                </h3>
                 {fullDescription ? (
-                  <p className="whitespace-pre-line">{fullDescription}</p>
+                  <p className="text-[13.5px] sm:text-[14.5px] text-revox-dark/80 leading-[1.75] whitespace-pre-line">
+                    {fullDescription}
+                  </p>
                 ) : (
-                  <p className="text-xs text-revox-neutral-dark">Chưa có mô tả chi tiết cho sản phẩm này.</p>
+                  <p className="text-[13.5px] sm:text-sm text-revox-neutral-dark">
+                    Chưa có mô tả chi tiết cho sản phẩm này.
+                  </p>
                 )}
               </div>
-            </Reveal>
-          )}
 
-          {/* Tab Content 2: Technical Specs */}
-          {activeTab === 'specs' && (
-            <Reveal variant="fade-up" duration={500}>
-              <div className="bg-transparent sm:bg-white p-0 sm:p-8 rounded-none sm:rounded-3xl border-0 sm:border sm:border-revox-neutral-border shadow-none sm:shadow-card max-w-4xl">
-                <h3 className="text-[16px] sm:text-lg font-bold text-revox-dark mb-3 sm:mb-4">Bảng Thông Số Kỹ Thuật</h3>
+              {/* 2. Thông số kỹ thuật */}
+              <div>
+                <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-2.5 sm:mb-3">
+                  Thông số kỹ thuật
+                </h3>
                 {specEntries.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-[12.5px] sm:text-sm text-left">
-                      <tbody>
-                        {specEntries.map((row, idx) => (
-                          <tr key={row.key} className={idx % 2 === 0 ? 'bg-revox-light/50' : 'bg-white'}>
-                            <td className="py-2.5 px-3 sm:py-3 sm:px-4 font-bold text-revox-dark w-[38%] sm:w-1/3 border-b border-revox-neutral-border/50">
-                              {row.label}
-                            </td>
-                            <td className="py-2.5 px-3 sm:py-3 sm:px-4 text-revox-neutral-dark border-b border-revox-neutral-border/50">
-                              {row.value}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-xs text-revox-neutral-dark">Chưa cập nhật thông số kỹ thuật cho sản phẩm này.</p>
-                )}
-              </div>
-            </Reveal>
-          )}
-
-          {/* Tab Content 3: Application Guide */}
-          {activeTab === 'guide' && (
-            <Reveal variant="fade-up" duration={500}>
-              <div className="bg-transparent sm:bg-white p-0 sm:p-8 rounded-none sm:rounded-3xl border-0 sm:border sm:border-revox-neutral-border shadow-none sm:shadow-card max-w-4xl space-y-2.5 sm:space-y-4">
-                <h3 className="text-[16px] sm:text-lg font-bold text-revox-dark">Quy Trình Thi Công Khuyến Nghị (SOP)</h3>
-                {guide.length > 0 ? (
-                  <div className="space-y-2.5 sm:space-y-3">
-                    {guide.map((step, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white sm:bg-revox-light border border-revox-neutral-border">
-                        <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-revox-red text-white flex items-center justify-center font-bold text-[11px] sm:text-xs shrink-0 mt-0.5">
-                          {idx + 1}
-                        </span>
-                        <p className="text-[13px] sm:text-sm text-revox-dark leading-relaxed">
-                          {step}
-                        </p>
+                  <dl className="divide-y divide-revox-neutral-border/50 text-[13.5px] sm:text-[14.5px]">
+                    {specEntries.map((row) => (
+                      <div key={row.key} className="py-2 first:pt-0 flex items-baseline gap-3">
+                        <dt className="font-semibold text-revox-dark shrink-0 min-w-[96px] sm:min-w-[115px]">
+                          {row.label}:
+                        </dt>
+                        <dd className="text-revox-dark/80 leading-relaxed">
+                          {row.value}
+                        </dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
                 ) : (
-                  <p className="text-xs text-revox-neutral-dark">Chưa có hướng dẫn quy trình thi công cho sản phẩm này.</p>
+                  <p className="text-[13.5px] sm:text-sm text-revox-neutral-dark">
+                    Chưa cập nhật thông số kỹ thuật cho sản phẩm này.
+                  </p>
                 )}
               </div>
-            </Reveal>
-          )}
 
+              {/* 3. Hướng dẫn quy trình thi công */}
+              <div className="md:col-span-2 pt-2 sm:pt-4 border-t border-revox-neutral-border/50">
+                <h3 className="text-[16px] sm:text-[18px] font-bold text-revox-red mb-3 sm:mb-4">
+                  Hướng dẫn quy trình thi công
+                </h3>
+                {guide.length > 0 ? (
+                  <ol className="space-y-2.5 sm:space-y-3 max-w-4xl">
+                    {guide.map((step, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14.5px] text-revox-dark/85 leading-[1.7]">
+                        <span className="font-bold text-revox-red shrink-0 min-w-[20px]">
+                          {idx + 1}.
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="text-[13.5px] sm:text-sm text-revox-neutral-dark">
+                    Chưa có hướng dẫn quy trình thi công cho sản phẩm này.
+                  </p>
+                )}
+              </div>
+
+            </div>
+          </Reveal>
         </div>
       </section>
 
