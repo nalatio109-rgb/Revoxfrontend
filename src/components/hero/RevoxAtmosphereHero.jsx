@@ -165,7 +165,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
             </div>
 
             {/* Main Title with Cascading Kinetic Motion */}
-            <h1 className="relative font-black tracking-tight leading-[1.06] sm:leading-[1.02] font-heading">
+            <h1 className="relative font-black tracking-tight leading-[1.06] sm:leading-[1.02] font-heading-now">
               <span
                 className={`block text-[36px] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.5rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight transition-all duration-700 delay-100 ease-out ${
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-12'
@@ -354,7 +354,7 @@ export const RevoxAtmosphereHero = ({ onOpenConsultation }) => {
             </div>
 
             {/* Main Title with Motion */}
-            <h1 className="font-black tracking-tight leading-[1.12] sm:leading-[1.16] font-heading text-right w-full">
+            <h1 className="font-black tracking-tight leading-[1.12] sm:leading-[1.16] font-heading-now text-right w-full">
               <span
                 className={`block text-[22px] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-black italic text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] tracking-tight whitespace-nowrap transition-all duration-700 delay-100 ease-out ${
                   isActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'

@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Heading Now 76';
+  src: url('/font/HeadingNow-76BoldItalic.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -44,7 +52,8 @@
   }
 
   .font-heading-now {
-    font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
+    font-family: 'Heading Now 76', 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
+    font-style: italic;
     letter-spacing: -0.025em;
   }
   /* Tech automotive background grids & lines */
@@ -423,4 +432,33 @@
   main textarea {
     font-size: 14px;
   }
+}
+
+/* QuickContactWidget luxury animations */
+@keyframes revox-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  35%, 100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes revox-ping-slow {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%, 100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+.animate-revox-shimmer {
+  animation: revox-shimmer 4.2s ease-in-out infinite;
+}
+
+.animate-revox-ping-slow {
+  animation: revox-ping-slow 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
