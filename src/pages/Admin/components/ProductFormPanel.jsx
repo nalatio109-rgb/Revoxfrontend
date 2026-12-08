@@ -488,6 +488,20 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
 
           {/* Basic fields */}
           <div className="lg:col-span-8 space-y-3.5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Tên sản phẩm <span className="text-revox-red">*</span>
+              </label>
+              <input
+                type="text"
+                value={form.name}
+                onChange={(e) => handleChange('name', e.target.value)}
+                placeholder="VD: Sơn phục hồi da nội thất REVOX DL-1"
+                className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
+                required
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -521,33 +535,17 @@ export const ProductFormPanel = ({ initialProduct, onSave, onCancelEdit, onClose
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Tên sản phẩm <span className="text-revox-red">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => handleChange('name', e.target.value)}
-                  placeholder="VD: Sơn phục hồi da nội thất REVOX DL-1"
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Bề mặt ứng dụng
-                </label>
-                <input
-                  type="text"
-                  value={form.surfaceType}
-                  onChange={(e) => handleChange('surfaceType', e.target.value)}
-                  placeholder="VD: Da thật, da công nghiệp, nhựa PP/ABS/POM..."
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Bề mặt ứng dụng
+              </label>
+              <input
+                type="text"
+                value={form.surfaceType}
+                onChange={(e) => handleChange('surfaceType', e.target.value)}
+                placeholder="VD: Da thật, da công nghiệp, nhựa PP/ABS/POM..."
+                className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-revox-red focus:outline-none"
+              />
             </div>
 
             {/* Add Image by URL Row */}

@@ -34,7 +34,7 @@ export const ProductCard = ({ product, onOpenQuote }) => {
         )}
 
         {/* Surface category pill */}
-        <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto z-10">
+        <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:right-3 sm:left-auto z-10 flex justify-end">
           <span className="inline-block max-w-full truncate bg-revox-dark/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-medium px-2 sm:px-2.5 py-0.5 rounded-md border border-white/10">
             {product.categoryName || 'Sản phẩm REVOX'}
           </span>
